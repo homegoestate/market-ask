@@ -6,18 +6,21 @@
 <meta name="robots" content="noindex,nofollow">
 <title>問行情｜宏國地政</title>
 <style>
-:root{--ink:#1f2a37;--muted:#5b6675;--line:#dbe2ea;--bg:#f5f7fa;--card:#fff;--brand:#16324f;--gold:#c99a3b;--ok:#1f7a4d;--warn:#a15c00;--soft:#eef3f8}
+:root{--ink:#1f2a37;--muted:#5b6675;--line:#dbe2ea;--bg:#f5f7fa;--card:#fff;--brand:#16324f;--navy:#0f2942;--gold:#c99a3b;--ok:#1f7a4d;--warn:#a15c00;--soft:#eef3f8;--sky:#0369a1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:26px;margin:4px 0 2px;color:var(--brand)}
+h1 .ver{font-size:12px;vertical-align:middle;background:var(--gold);color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px}
 .sub{color:var(--muted);margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
 h2{font-size:18px;margin:0 0 10px;color:var(--brand)}
+h3{font-size:15px;margin:14px 0 8px;color:var(--brand)}
 textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button{font:inherit;border-radius:8px;border:1px solid var(--brand);background:#fff;color:var(--brand);padding:8px 14px;cursor:pointer}
 button.primary{background:var(--brand);color:#fff}
+button.gold{background:#e0a93a;border-color:#c99a3b;color:#1f2a37;font-weight:600}
 button.chip{border-radius:999px;padding:4px 12px;font-size:14px}
 .hint{font-size:13px;color:var(--muted)}
 .tags span{display:inline-block;background:var(--soft);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-size:14px}
@@ -37,9 +40,90 @@ tr.comm td{background:#fff9ea}
 tr.out td{color:#8a94a3}
 pre.reply{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:12px;font:inherit;margin:0}
 .gate{text-align:center;padding:60px 16px}
-.hidden{display:none}
+.hidden{display:none !important}
 .foot{font-size:13px;color:var(--muted)}
-select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:#fff}
+input[type=text],input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+/* ---------- V2 ---------- */
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px}
+.cardhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.cardhead h2{margin:0}
+.tabs{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px}
+label.f{display:block;font-size:13px;color:var(--muted)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:3px;color:var(--ink)}
+label.f textarea{min-height:76px}
+.inl{display:flex;gap:6px;margin-top:3px}.inl input{margin:0}.inl select{width:auto;margin:0}
+.upl{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:stretch;margin-bottom:6px}
+@media(max-width:640px){.upl{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;cursor:pointer;background:#fafcfe;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.drop:hover{border-color:var(--sky)}
+.pv{background:var(--soft);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:110px;padding:8px}
+.pv img{max-width:100%;max-height:220px;border-radius:6px;cursor:zoom-in}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+@media(max-width:1020px){.layout{grid-template-columns:minmax(0,1fr)}}
+.layout>*{min-width:0}
+.side{position:sticky;top:12px}
+@media(max-width:1020px){.side{position:static}}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;background:#e0f2fe;color:#075985;margin-bottom:4px}
+.r{text-align:right}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(max-width:640px){.tiers{grid-template-columns:1fr}}
+.tier{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#f8fafc}
+.tier.fair{border:2px solid #0284c7;background:#f0f9ff}
+.tier.ask{border-color:#f0c36d;background:#fffbeb}
+.tier b{display:block;font-size:21px;color:var(--navy)}
+.tier small{color:var(--muted);font-size:12px}
+.sim{background:var(--soft);border-radius:10px;padding:12px;margin-top:12px}
+.simhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:14px}
+.simhead span{font-weight:700;color:var(--sky)}
+.sim input[type=range]{width:100%;accent-color:var(--brand)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:6px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:#0284c7;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.barlbl{display:flex;gap:4px}.barlbl span{flex:1;text-align:center;font-size:10px;color:var(--muted)}
+.links a{display:inline-block;margin:4px 6px 0 0;font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;color:var(--brand);text-decoration:none;background:#fff}
+.links a:hover{border-color:var(--sky)}
+.env{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+.envi{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14px;background:#fff}
+.envi input{margin-top:5px}
+.envi.on{background:#f8fafc;border-color:#94a3b8}
+.envi.off{opacity:.72}
+.envi .hint{font-size:12px}
+.badge{font-size:11px;border-radius:4px;padding:0 6px;font-weight:700;margin-right:4px}
+.b-nimby{background:#ffe4e6;color:#9f1239}.b-amenity{background:#d1fae5;color:#065f46}.b-policy{background:#e0f2fe;color:#075985}
+.envadd{display:grid;grid-template-columns:110px 1fr 1fr auto;gap:6px;margin-top:10px}
+@media(max-width:640px){.envadd{grid-template-columns:1fr 1fr}}
+.report{position:relative;overflow:hidden;padding:0}
+.wm{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.wmgrid{position:absolute;inset:-50%;width:200%;height:200%;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));transform:rotate(-24deg);align-items:center;justify-items:center}
+.wmgrid span{font-weight:800;letter-spacing:.08em;white-space:nowrap;color:#0f2942;font-size:13px;user-select:none}
+.rhead{background:var(--navy);color:#fff;padding:12px 16px;position:relative;z-index:1}
+.rh1{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.rh1 b{color:#fcd34d;letter-spacing:.05em}
+.rhead h3{color:#fff;margin:4px 0 0;font-size:16px}
+.rbody{padding:14px 16px;font-size:13px;position:relative;z-index:1}
+.rbody h4{margin:10px 0 2px;font-size:13px}
+.rbody p{margin:0;color:#334155}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px}
+.rgrid small{color:var(--muted);display:block}
+.rgrid b{font-size:14px}
+.rgrid b.g{color:#b45309}
+.rnote{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin-top:10px}
+.rnote h4{margin-top:0;color:#92400e}.rnote p{color:#92400e}
+.rfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:10px;padding-top:6px;font-size:11px;color:#94a3b8}
+#packText{min-height:220px;font-size:13px;background:#f8fafc}
+.toast{position:fixed;right:16px;bottom:16px;background:#0f172a;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #reportCard,#reportCard *{visibility:visible}
+  #reportCard{position:absolute;left:0;top:0;width:100%;border:1px solid #cbd5e1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -50,34 +134,175 @@ select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}
 </div>
 
 <div id="app" class="wrap hidden">
-  <h1>問行情</h1>
-  <p class="sub">貼上 LINE 送估文字或直接寫路段與條件，先看可核對的成交，再決定怎麼回覆。</p>
+  <div class="top">
+    <div>
+      <h1>問行情 <span class="ver">V2</span></h1>
+      <p class="sub">門牌、地段地號、LINE 送估文字或稅單截圖都能查：先看可核對的成交，再拆算面積、試算開價，產出防偽圖卡與回覆。</p>
+    </div>
+    <div class="row" style="margin:0">
+      <span class="hint">範本：</span>
+      <button class="chip" id="sampleA" type="button">東山東中段稅單（土地）</button>
+      <button class="chip" type="button" data-ex="1151120 永慶銘星*文綺KIKI&#10;標的位置：東橋七路191號十一樓之6&#10;預計成交價：1350萬元，一年內取得，成交價為1150萬">貼 LINE 送估文字</button>
+      <button class="chip" type="button" data-ex="安平區 華廈 屋齡20年內 30坪">路段＋條件</button>
+    </div>
+  </div>
 
   <div class="card">
-    <h2>要查哪一戶？</h2>
-    <textarea id="q" placeholder="例如：永康區東橋七路191號11樓，建坪42坪，預計成交1350萬&#10;或直接貼上整段 LINE 送估文字"></textarea>
-    <div class="row">
-      <span class="hint">試試：</span>
-      <button class="chip" data-ex="1151120 永慶銘星*文綺KIKI&#10;標的位置：東橋七路191號十一樓之6&#10;預計成交價：1350萬元，一年內取得，成交價為1150萬">貼 LINE 送估文字</button>
-      <button class="chip" data-ex="安平區 華廈 屋齡20年內 30坪">路段＋條件</button>
+    <div class="cardhead">
+      <h2>要查哪一戶／哪幾筆地號？</h2>
+      <div class="tabs" id="modeTabs" role="tablist">
+        <button type="button" data-mode="parcel" class="on">地段地號／門牌</button>
+        <button type="button" data-mode="line">貼 LINE 送估文字</button>
+        <button type="button" data-mode="image">上傳稅單／截圖預覽</button>
+      </div>
     </div>
+
+    <div id="pnImage" class="hidden">
+      <div class="upl">
+        <label class="drop">
+          <input type="file" id="file" accept="image/*" hidden>
+          <b>點這裡選擇地價稅單、謄本或 LINE 截圖</b>
+          <span class="hint">圖片只在這台電腦預覽，不會上傳、不會保存；請對照圖片把地號、面積、稅額填進下方欄位。</span>
+        </label>
+        <div class="pv"><span id="pvPh" class="hint">尚未選擇圖片</span><img id="pvImg" alt="上傳預覽" class="hidden" title="點圖可放大"></div>
+      </div>
+    </div>
+
+    <div id="pnParcel">
+      <div class="grid4">
+        <label class="f">行政區<input type="text" id="fDist" list="distList" placeholder="例：東山區、永康區"></label>
+        <label class="f">地段／路段<input type="text" id="fSec" placeholder="例：東中段、東橋七路"></label>
+        <label class="f">建物型態<select id="fType"><option value="">未指定</option><option>透天</option><option>公寓</option><option>華廈</option><option>大樓</option><option>套房</option><option>土地</option></select></label>
+        <label class="f">預計成交價（萬，選填）<input type="number" id="fPrice" min="0" step="1"></label>
+      </div>
+      <label class="f" style="margin-top:10px">地號或門牌（一行一筆；地號後可接「面積㎡　稅額」，稅額填 0 視為減免地）
+        <textarea id="fParcels" rows="3" placeholder="0116-0000 2.45 0&#10;0122-0000 37.33 2717.2&#10;或門牌：191號11樓之6"></textarea>
+      </label>
+      <div class="grid4">
+        <label class="f">總面積（土地或建坪）<span class="inl"><input type="number" id="fArea" min="0" step="0.01" placeholder="地號有面積時自動加總"><select id="fAreaUnit"><option value="sqm">㎡</option><option value="ping">坪</option></select></span></label>
+        <label class="f">減免面積（同單位，選填）<input type="number" id="fExempt" min="0" step="0.01" placeholder="稅額 0 的地號自動加總"></label>
+        <label class="f">計價基礎<select id="fBasis"><option value="auto">自動判斷</option><option value="bld">建坪（成屋）</option><option value="land">土地坪（素地）</option></select></label>
+        <label class="f">稅單／核定地價備註（選填）<input type="text" id="fTax" placeholder="例：核定課稅地價 496,774 元"></label>
+      </div>
+      <datalist id="distList"></datalist>
+    </div>
+
+    <div id="pnLine" class="hidden">
+      <textarea id="q" placeholder="例如：永康區東橋七路191號11樓，建坪42坪，預計成交1350萬&#10;或直接貼上整段 LINE 送估文字（可含地號、合計面積、減免面積）"></textarea>
+    </div>
+
     <div class="row">
       <label class="hint">期間 <select id="months"><option value="6">近 6 個月</option><option value="12" selected>近 12 個月</option><option value="24">全部（2025 起）</option></select></label>
-      <button class="primary" id="go">查行情並產生回覆</button>
-      <button id="clear">清空換案</button>
+      <button class="primary" id="go" type="button">查行情並產生報告</button>
+      <button id="clear" type="button">清空換案</button>
     </div>
     <p class="hint" id="meta"></p>
   </div>
 
-  <div id="out"></div>
+  <div id="result" class="hidden">
+    <div class="layout">
+      <div class="main">
+        <!-- 估價工作台 -->
+        <div class="card">
+          <div class="cardhead">
+            <div><span class="pill" id="wbBadge"></span><h2 id="wbTitle"></h2><p class="hint" id="wbSub" style="margin:0"></p></div>
+            <div class="r"><small class="hint">稅單／核定地價</small><div id="wbTax">—</div></div>
+          </div>
+          <div class="stats" id="wbStats"></div>
+          <div class="tblwrap" id="wbParcelWrap"><table class="tbl"><thead><tr><th>地號</th><th class="n">面積(㎡)</th><th class="n">換算(坪)</th><th class="n">稅額(元)</th><th>研判屬性</th></tr></thead><tbody id="wbParcels"></tbody></table></div>
+          <h3>單價設定（萬／坪）</h3>
+          <p class="hint" id="unitSrc" style="margin:0 0 6px"></p>
+          <div class="units">
+            <label class="f">保守底價<input type="number" min="0" step="0.1" data-u="floor"></label>
+            <label class="f">合理帶下緣<input type="number" min="0" step="0.1" data-u="fairLo"></label>
+            <label class="f">合理帶上緣<input type="number" min="0" step="0.1" data-u="fairHi"></label>
+            <label class="f">開價下緣<input type="number" min="0" step="0.1" data-u="askLo"></label>
+            <label class="f">開價上緣<input type="number" min="0" step="0.1" data-u="askHi"></label>
+          </div>
+          <div class="row"><button type="button" id="unitAuto">依實價重新帶入</button></div>
+          <div class="tiers">
+            <div class="tier"><small>保守底價（銀行／急售）</small><b id="tFloor">—</b><small id="tFloorU"></small></div>
+            <div class="tier fair"><small>合理成交帶（市場參考）</small><b id="tFair">—</b><small id="tFairU"></small></div>
+            <div class="tier ask"><small>建議開價區間（含議價空間）</small><b id="tAsk">—</b><small id="tAskU"></small></div>
+          </div>
+          <div class="sim">
+            <div class="simhead"><b>手動試算開價單價（只乘計價坪數）</b><span id="simOut"></span></div>
+            <input type="range" id="sim" min="1" max="60" step="0.5" value="10" aria-label="試算單價">
+            <div class="scale"><span id="simMin">1 萬/坪</span><span id="simMax">60 萬/坪</span></div>
+          </div>
+          <div id="distBox"></div>
+          <div class="links"><span class="hint">官方查證：</span><a href="https://landmap.tainan.gov.tw/gis/" target="_blank" rel="noopener noreferrer">府城南籍圈（地號定位／分區）</a><a href="https://lvr.land.moi.gov.tw/" target="_blank" rel="noopener noreferrer">內政部實價登錄</a></div>
+        </div>
+
+        <!-- 環境雷達 -->
+        <div class="card">
+          <div class="cardhead">
+            <div><h2>周邊便利機能 × 嫌惡設施 × 都計利多</h2><p class="hint" style="margin:0">勾選實際存在、會影響本案的項目，報告、圖卡與話術會跟著更新。<span id="envCount"></span></p></div>
+            <div class="tabs" id="envTabs"><button type="button" data-f="all" class="on">全部</button><button type="button" data-f="amenity">便利機能</button><button type="button" data-f="nimby">嫌惡／風險</button><button type="button" data-f="policy">都計利多</button></div>
+          </div>
+          <div class="env" id="envList"></div>
+          <div class="envadd">
+            <select id="envCat" aria-label="分類"><option value="amenity">便利機能</option><option value="nimby">嫌惡／風險</option><option value="policy">都計利多</option></select>
+            <input type="text" id="envName" placeholder="項目名稱（例：東山國中）">
+            <input type="text" id="envImpact" placeholder="距離／影響（例：步行 5 分鐘）">
+            <button type="button" id="envAdd">加入</button>
+          </div>
+        </div>
+
+        <div id="out"></div>
+      </div>
+
+      <aside class="side">
+        <div class="card">
+          <h2>防偽浮水印與匯出</h2>
+          <label class="f">浮水印文字<input type="text" id="wmText" value="宏國地政｜易丞地政 專用情資・嚴禁盜用"></label>
+          <div class="grid4" style="grid-template-columns:1fr 1fr">
+            <label class="f">透明度 <span id="wmOpVal">18%</span><input type="range" id="wmOp" min="8" max="45" value="18" style="width:100%"></label>
+            <label class="f">密度<select id="wmDen"><option value="sparse">稀疏</option><option value="normal" selected>標準滿版</option><option value="dense">高密度防盜</option></select></label>
+          </div>
+          <label class="f" style="margin-top:8px">地政士實務提醒（自動產生，可修改）<textarea id="advisor" rows="4"></textarea></label>
+          <div class="row">
+            <button class="gold" type="button" id="btnPng">下載防偽圖卡（PNG）</button>
+            <button class="primary" type="button" id="btnPrint">列印／另存 PDF</button>
+          </div>
+        </div>
+
+        <div class="card report" id="reportCard">
+          <div class="wm"><div class="wmgrid" id="wmGrid"></div></div>
+          <div class="rhead"><div class="rh1"><b>宏國地政｜易丞地政 專屬估價情資</b><span id="rDate"></span></div><h3 id="rTitle"></h3></div>
+          <div class="rbody">
+            <div class="rgrid">
+              <div><small>面積／計價坪數</small><b id="rArea"></b></div>
+              <div><small>建議開價區間</small><b id="rAsk" class="g"></b></div>
+              <div><small>合理成交帶</small><b id="rFair"></b></div>
+              <div><small>保守底價</small><b id="rFloor"></b></div>
+            </div>
+            <h4>實價行情摘要</h4><p id="rComps"></p>
+            <h4>周邊環境評估（機能 × 嫌惡 × 利多）</h4><p id="rEnv"></p>
+            <div class="rnote"><h4>地政士實務提醒</h4><p id="rNote"></p></div>
+            <div class="rfoot"><span>宏國地政士事務所｜易丞地政 製表</span><span>僅供內部估價與委託參考・禁止轉載</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>一鍵複製</h2>
+          <div class="tabs" id="packTabs"><button type="button" data-p="ai" class="on">AI 製作資訊串</button><button type="button" data-p="line">LINE 回覆話術</button></div>
+          <textarea id="packText" readonly style="margin-top:8px"></textarea>
+          <div class="row"><button class="primary" type="button" id="copyPack">一鍵複製目前內容</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
 
   <div class="card">
     <h2>本公司銀行估價統計</h2>
     <p class="hint">第二階段接入：LINE 估價系統收到的銀行回覆會在這裡依同棟、同路段統計，與實價登錄一起比對。目前尚未接入。</p>
   </div>
 
-  <p class="foot">資料來源：內政部不動產交易實價查詢服務網開放資料（政府資料開放授權條款－第1版），本頁依公司規則篩選與整理；非正式估價、銀行回覆或核貸承諾。本頁不保存查詢內容。</p>
+  <p class="foot">資料來源：內政部不動產交易實價查詢服務網開放資料（政府資料開放授權條款－第1版），本頁依公司規則篩選與整理；非正式估價、銀行回覆或核貸承諾。本頁不保存查詢內容，上傳的圖片只在本機預覽。</p>
 </div>
+<div id="toast" class="toast hidden"></div>
+<canvas id="exportCanvas" class="hidden"></canvas>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -126,6 +351,7 @@ async function loadData() {
     DATA = await res.json();
     ROADS = [...new Set(DATA.rows.map(r => r[F.road]).filter(Boolean))].sort((a, b) => b.length - a.length);
     DISTS = [...new Set(DATA.rows.map(r => r[F.dist]))];
+    document.getElementById("distList").innerHTML = DISTS.map(d => `<option value="${esc(d)}">`).join("");
     const m = DATA.meta;
     metaEl.textContent = `臺南市成屋（含房地、建物）${m.count.toLocaleString()} 筆；交易日 ${fmtDate(m.from)} 至 ${fmtDate(m.to)}；資料整理日 ${m.builtAt}。`;
   } catch (err) {
@@ -148,7 +374,7 @@ const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); if (!s.length) return 0; const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
 const r1 = n => Math.round(n * 10) / 10;
 const SPECIAL = /親友|員工|特殊關係|瑕疵|凶|債權|債務|急買|急賣|拍賣|法拍|共有|持分|地上權|政府機關|含租約|調解|毛胚|未登記|含公共設施保留地|二親等|祭祀/;
-const btypeGroup = t => /透天/.test(t) ? "透天" : /公寓/.test(t) ? "公寓" : /華廈/.test(t) ? "華廈" : /住宅大樓/.test(t) ? "大樓" : /套房/.test(t) ? "套房" : "其他";
+const btypeGroup = t => /透天/.test(t) ? "透天" : /公寓/.test(t) ? "公寓" : /華廈/.test(t) ? "華廈" : (/住宅大樓/.test(t) || t === "大樓") ? "大樓" : /套房/.test(t) ? "套房" : "其他";
 
 // ---------- 解析問題 ----------
 function parse(text) {
@@ -157,8 +383,10 @@ function parse(text) {
   const tt = t.replace(/^台南市/, "");
   q.dist = DISTS.find(d => tt.includes(d)) || "";
   const addrPart = (t.match(/(?:標的位置|位置|地址|門牌)[:：]?\s*([^\n，,]+)/) || [])[1] || t;
-  const ap = addrPart.replace(/台南市/g, "");
-  q.road = ROADS.find(r => ap.includes(r)) || ROADS.find(r => t.includes(r)) || "";
+  // 先去掉行政區名稱，避免「東山區」被誤判成「東山」路段
+  const noDist = s => q.dist ? s.split(q.dist).join(" ") : s;
+  const ap = noDist(addrPart.replace(/台南市/g, ""));
+  q.road = ROADS.find(r => ap.includes(r)) || ROADS.find(r => noDist(tt).includes(r)) || "";
   if (q.road) {
     const after = ap.slice(ap.indexOf(q.road) + q.road.length);
     const m = after.match(/^((?:\d+巷)?(?:\d+弄)?\d+(?:之\d+)?號)/);
@@ -179,7 +407,7 @@ function parse(text) {
   return q;
 }
 
-// ---------- 查詢 ----------
+// ---------- 查詢（17,811 筆實價資料庫） ----------
 const numOf = addr => { const m = addr.match(/(\d+)(?:之\d+)?號/); return m ? +m[1] : 0; };
 const laneOf = (addr, road) => { const m = addr.slice(road.length).match(/^((?:\d+巷)?(?:\d+弄)?)/); return m ? m[1] : ""; };
 const unitOf = addr => { const m = addr.match(/樓之(\d+)/); return m ? +m[1] : 0; };
@@ -187,11 +415,11 @@ const isWhole = r => r[F.park] !== "車位未拆價";   // 單價可直接比較
 const span = a => a.length >= 2 ? `${r1(pct(a, .25))}～${r1(pct(a, .75))}` : a.length ? `${r1(a[0])}` : "—";
 const spanInt = a => a.length >= 2 ? `${Math.round(pct(a, .25)).toLocaleString()}～${Math.round(pct(a, .75)).toLocaleString()}` : a.length ? Math.round(a[0]).toLocaleString() : "—";
 
-function run() {
-  if (!DATA) return;
-  const text = document.getElementById("q").value.trim();
+// 回傳比對結果（供 V2 估價工作台使用），並把原本的研判、回覆、明細畫在 #out
+function run(text) {
+  if (!DATA) return null;
   const out = document.getElementById("out");
-  if (!text) { out.innerHTML = ""; return; }
+  if (!text) { out.innerHTML = ""; return null; }
   const q = parse(text);
   const months = +document.getElementById("months").value;
   const to = DATA.meta.to;
@@ -201,7 +429,7 @@ function run() {
 
   if (!q.road && !q.dist) {
     out.innerHTML = `<div class="card"><h2>還缺路段</h2><p>請寫出行政區或路名，例如「永康區東橋七路191號」。</p></div>`;
-    return;
+    return { q, base: [], ok: [], unitsA: [], totB: [], baseLabel: "", period, label: "", pick: [] };
   }
   const pool = DATA.rows.filter(r => r[F.date] >= from && (!q.road || r[F.road] === q.road) && (!q.dist || r[F.dist] === q.dist));
   if (q.road && !q.dist) { const ds = [...new Set(pool.map(r => r[F.dist]))]; if (ds.length > 1) q.multiDist = ds; }
@@ -245,11 +473,9 @@ function run() {
 
   // A. 單價（不含車位）：無車位或車位已拆價
   const unitsA = base.filter(x => isWhole(x.r)).map(x => x.r[F.unit]);
-  const roadUnits = ok.filter(x => isWhole(x.r)).map(x => x.r[F.unit]);
   // B. 含車位總價：車位未拆價、坪數相近（±15%）
   const similar = x => !q.area || (x.r[F.bld] >= q.area * 0.85 && x.r[F.bld] <= q.area * 1.15);
   const totB = base.filter(x => !isWhole(x.r) && similar(x)).map(x => x.r[F.total]);
-  const totNoPark = base.filter(x => x.r[F.park] === "" && similar(x)).map(x => x.r[F.total]);
 
   let est = null;
   if (q.area && unitsA.length >= 3) est = { lo: Math.round(q.area * pct(unitsA, .25)), mid: Math.round(q.area * median(unitsA)), hi: Math.round(q.area * pct(unitsA, .75)) };
@@ -264,7 +490,7 @@ function run() {
   missing.push("有無車位");
 
   const label = `${q.dist || (ref ? ref[F.dist] : q.multiDist ? q.multiDist.join("／") : "")}${q.road}${q.no || ""}${q.floor ? " " + q.floor + "樓" : ""}${q.unitNo ? "之" + q.unitNo : ""}`;
-  let html = `<div class="card"><h2>內部研判</h2>
+  let html = `<div class="card"><h2>內部研判（實價資料庫）</h2>
     <div class="tags"><span>標的：${esc(label || "—")}</span>${q.group ? `<span>型態：${esc(q.group)}</span>` : ""}${q.area ? `<span>建坪：${q.area} 坪${q.areaGuess ? "（" + esc(q.areaGuess) + "）" : ""}</span>` : ""}${refYear ? `<span>${q.age != null ? "屋齡 " + q.age + " 年" + (q.ageWithin ? "內" : "") : "同棟完成 " + refYear + " 年"}</span>` : ""}${q.price ? `<span>預計成交：${q.price} 萬</span>` : ""}<span>期間：${period}</span></div>
     ${q.multiDist && !ref ? `<p class="warn">此路名在 ${q.multiDist.map(esc).join("、")} 都有，請補行政區以免混算。</p>` : ""}
     ${ref ? `<p class="hint">同社區（推定）：同巷弄、完成 ${ref[F.done]}±1 年、同為 ${ref[F.floors]} 層、門牌相差 20 號內同側，期間內 ${commSet.size} 筆。名稱未經社區名冊核對。</p>` : ""}
@@ -327,22 +553,497 @@ function run() {
     ${list.map(({ r, why, comm, bld }) => `<tr class="${bld ? "same" : comm ? "comm" : ""} ${why.length ? "out" : ""}"><td>${fmtDate(r[F.date])}</td><td>${esc(r[F.dist])} ${esc(r[F.addr])}</td><td>${esc(r[F.btype])}</td><td>${r[F.floor] || "-"}/${r[F.floors] || "-"}</td><td class="n">${r[F.total].toLocaleString()}</td><td class="n">${r[F.bld]}</td><td class="n">${r[F.unit] || "-"}</td><td>${esc(parkText(r))}</td><td>${r[F.done] || "-"}</td><td>${r[F.room]}房${r[F.hall]}廳${r[F.bath]}衛</td><td>${esc([r[F.note], ...why].filter(Boolean).join("；"))}</td></tr>`).join("")}
     </tbody></table></div></div>`;
   out.innerHTML = html;
-  document.getElementById("copyBank").onclick = async () => {
-    try { await navigator.clipboard.writeText(bankText); }
-    catch { const t = document.createElement("textarea"); t.value = bankText; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
-    document.getElementById("copiedBank").textContent = "已複製";
-  };
-  document.getElementById("copy").onclick = async () => {
-    try { await navigator.clipboard.writeText(reply); }
-    catch { const t = document.createElement("textarea"); t.value = reply; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
-    document.getElementById("copied").textContent = "已複製";
-  };
+  document.getElementById("copyBank").onclick = () => copyText(bankText, document.getElementById("copiedBank"));
+  document.getElementById("copy").onclick = () => copyText(reply, document.getElementById("copied"));
+  return { q, base, ok, unitsA, totB, baseLabel, period, label, pick: pick.length ? pick : base.slice().sort((a, b) => b.r[F.date] - a.r[F.date]).slice(0, 6) };
 }
 
-document.getElementById("go").onclick = run;
-document.getElementById("months").onchange = () => document.getElementById("out").innerHTML && run();
-document.getElementById("clear").onclick = () => { document.getElementById("q").value = ""; document.getElementById("out").innerHTML = ""; document.getElementById("q").focus(); };
-document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { document.getElementById("q").value = b.dataset.ex; run(); });
+// ======================================================================
+// V2：多種輸入、面積拆算、三段開價、環境雷達、防偽報告與圖卡
+// ======================================================================
+const $ = id => document.getElementById(id);
+const SQM2PING = 0.3025;
+const d2 = n => Math.round(n * 100) / 100;
+const toPing = sqm => d2(sqm * SQM2PING);
+const fmtW = n => Math.round(n).toLocaleString();
+const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+const CAT = { amenity: "便利機能", nimby: "嫌惡／風險", policy: "都計利多" };
+
+const ENV_DEFAULT = () => [
+  ["amenity", "超商／超市", "日常採買便利"],
+  ["amenity", "國小／國中學區", "自住家庭剛性需求"],
+  ["amenity", "傳統市場／量販店", "生活採買機能"],
+  ["amenity", "公園／綠地", "居住品質加分"],
+  ["amenity", "主要幹道／交流道／車站", "交通可及性"],
+  ["amenity", "區公所／郵局／醫院診所", "行政與醫療機能"],
+  ["nimby", "加油站／加氣站", "安全距離與車流噪音"],
+  ["nimby", "公墓／殯儀館／納骨塔", "影響買方觀感與銀行估價"],
+  ["nimby", "高壓電塔／變電所", "買方疑慮、議價空間"],
+  ["nimby", "宮廟／神壇", "部分買方忌諱"],
+  ["nimby", "垃圾場／回收場／焚化爐", "氣味與觀感"],
+  ["nimby", "鐵道／高架橋／工廠", "噪音、震動、空污"],
+  ["nimby", "既成道路／公設保留地", "可建面積與產權風險"],
+  ["policy", "市地重劃／區段徵收", "中長期增值題材"],
+  ["policy", "捷運／鐵路地下化／新闢道路", "交通利多"],
+  ["policy", "都市計畫變更／公設解編", "土地活化題材"]
+].map(([cat, name, impact], i) => ({ id: "d" + i, cat, name, dist: "", impact, checked: false }));
+
+const SAMPLE_A = {
+  dist: "臺南市東山區", sec: "東中段", type: "土地",
+  parcels: "0116-0000 2.45 0\n0117-0000 8.23 0\n0122-0000 37.33 2717.2\n0130-0000 49.28 2249.8",
+  tax: "核定課稅地價 496,774 元（115 年地價稅 4,967 元）",
+  units: { floor: 5.0, fairLo: 7.0, fairHi: 9.0, askLo: 8.8, askHi: 10.7 },
+  env: [
+    { cat: "amenity", name: "7-ELEVEN 東山門市（中興南路32號）", dist: "東中里核心生活圈", impact: "24H 超商機能便利", checked: true },
+    { cat: "amenity", name: "東山國中（青葉路一段132號）＆ 東山國小", dist: "學區完整", impact: "自住家庭剛性支撐", checked: true },
+    { cat: "amenity", name: "東山區公所、郵局、農會、全聯＆東山市場", dist: "市中心商圈", impact: "採買與行政機能齊全", checked: true },
+    { cat: "policy", name: "東山都市計畫公設解編（2026/10 內政部通過）", dist: "東山都計區", impact: "解編約 1.5 公頃公設並採跨區市地重劃，具中長期活化題材", checked: true },
+    { cat: "nimby", name: "台灣中油東山站（東正里東勢240號）", dist: "區內主要幹道", impact: "若緊鄰須留意安全距離與車流噪音", checked: false },
+    { cat: "nimby", name: "東山區第一公墓", dist: "已公告禁葬＋綠籬", impact: "已禁葬但視線若可見仍影響買方觀感與銀行估價", checked: false }
+  ].map((e, i) => ({ id: "a" + i, ...e }))
+};
+
+const S = {
+  mode: "parcel", env: ENV_DEFAULT(), envFilter: "all", pack: "ai",
+  units: {}, unitsManual: false, unitSrc: "", sim: null,
+  advisorEdited: false, C: null, LAST: null,
+  wm: { text: "宏國地政｜易丞地政 專用情資・嚴禁盜用", opacity: 18, density: "normal" }
+};
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.add("hidden"), 2400);
+}
+async function copyText(text, flagEl) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  if (flagEl) flagEl.textContent = "已複製";
+  toast("已複製到剪貼簿");
+}
+
+// ---------- 輸入解析 ----------
+function parseParcels(str) {
+  const parcels = [], addrs = [];
+  for (const raw of half(str || "").split(/\n|、|，|;|；|,(?!\d{3})/)) {
+    const t = raw.trim(); if (!t) continue;
+    const m = t.match(/^(\d{1,4}(?:-\d{1,4})?)\s*(?:地號)?(?:[\s:：]+(\d+(?:\.\d+)?)\s*(?:㎡|m2|平方公尺)?)?(?:[\s:：]+([\d,]+(?:\.\d+)?)\s*元?)?\s*$/);
+    if (m && !/[路街號樓巷弄段]/.test(t)) parcels.push({ no: m[1], sqm: m[2] != null ? +m[2] : null, tax: m[3] != null ? +m[3].replace(/,/g, "") : null });
+    else addrs.push(t);
+  }
+  return { parcels, addrs };
+}
+
+function collectCase() {
+  const C = { mode: S.mode, parcels: [], addrs: [], dist: "", sec: "", btype: "", price: null, totalSqm: null, exemptSqm: null, areaPing: null, taxNote: "", text: "" };
+  const basisSel = $("fBasis").value;
+  if (S.mode === "line") {
+    const t = $("q").value.trim(); C.text = t; const h = half(t);
+    C.parcels = [...new Set(h.match(/\d{4}-\d{4}/g) || [])].map(no => ({ no, sqm: null, tax: null }));
+    const tot = h.match(/(?:合計|總面積|共計|總計|面積)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:㎡|平方公尺|m2|平方米)/);
+    if (tot) C.totalSqm = +tot[1];
+    const ex = h.match(/(\d+(?:\.\d+)?)\s*(?:㎡|平方公尺|m2)\s*減免/) || h.match(/減免[^\d\n]{0,10}(\d+(?:\.\d+)?)\s*(?:㎡|平方公尺|m2)/);
+    if (ex) C.exemptSqm = +ex[1];
+    const sec = h.match(/([^\s區市鄉鎮縣\d、，,：:（(]{1,4}段)\s*\d/);
+    if (sec && !/[路街道]/.test(sec[1])) C.sec = sec[1];
+    const tax = h.match(/(?:地價稅|稅額)[^\d\n]{0,6}([\d,]+)\s*元/);
+    if (tax) C.taxNote = `稅額 ${tax[1]} 元`;
+    const bt = h.match(/透天|公寓|華廈|大樓|套房/); if (bt) C.btype = bt[0];
+  } else {
+    C.dist = $("fDist").value.trim(); C.sec = $("fSec").value.trim(); C.btype = $("fType").value;
+    C.price = +$("fPrice").value || null; C.taxNote = $("fTax").value.trim();
+    const pp = parseParcels($("fParcels").value); C.parcels = pp.parcels; C.addrs = pp.addrs;
+    const unit = $("fAreaUnit").value, toSqm = v => v ? (unit === "ping" ? v / SQM2PING : v) : null;
+    C.totalSqm = toSqm(+$("fArea").value); C.exemptSqm = toSqm(+$("fExempt").value);
+  }
+  const withArea = C.parcels.filter(p => p.sqm != null);
+  if (withArea.length) {
+    if (C.totalSqm == null) C.totalSqm = withArea.reduce((s, p) => s + p.sqm, 0);
+    if (C.exemptSqm == null && withArea.some(p => p.tax != null)) C.exemptSqm = withArea.filter(p => p.tax === 0).reduce((s, p) => s + p.sqm, 0);
+  }
+  C.basis = basisSel !== "auto" ? basisSel : (C.parcels.length || C.btype === "土地") ? "land" : "bld";
+  if (S.mode !== "line") {
+    const addr = C.addrs[0] || "";
+    // 地段名稱（如「東中段」）不是路名，不拿去比對路段；「中華路一段」這類仍算路段
+    const secForDb = /段$/.test(C.sec) && !/[路街道]/.test(C.sec) ? "" : C.sec;
+    const loc = addr && secForDb && !half(addr).includes(half(secForDb)) ? secForDb + addr : (addr || secForDb);
+    C.text = [C.dist, loc,
+      C.basis === "bld" && C.btype && C.btype !== "土地" ? C.btype : "",
+      C.basis === "bld" && C.totalSqm ? `建坪${toPing(C.totalSqm)}坪` : "",
+      C.price ? `預計成交價${C.price}萬` : ""].filter(Boolean).join(" ");
+  }
+  return C;
+}
+
+function calcPing() {
+  const C = S.C; if (!C) return 0;
+  if (C.basis === "land") return C.totalSqm ? toPing(Math.max(0, C.totalSqm - (C.exemptSqm || 0))) : 0;
+  return C.areaPing || 0;
+}
+
+function autoUnits() {
+  const L = S.LAST, C = S.C;
+  if (C.basis === "bld" && L && L.unitsA.length >= 3) {
+    const u = L.unitsA;
+    S.units = { floor: r1(pct(u, .1)), fairLo: r1(pct(u, .25)), fairHi: r1(pct(u, .75)), askLo: r1(median(u) * 1.05), askHi: r1(pct(u, .75) * 1.1) };
+    S.unitSrc = `依${L.baseLabel}${L.period} ${u.length} 筆實價自動帶入（底價＝P10、合理帶＝P25～P75、開價＝中位×1.05～P75×1.10），可直接修改。`;
+    return true;
+  }
+  S.units = {};
+  S.unitSrc = C.basis === "land"
+    ? "素地單價請手動輸入：實價資料庫為成屋（房地／建物）成交，沒有素地單價；下方成屋單價僅供反推參考。"
+    : "可直接計算單價的成交不足 3 筆，請手動輸入單價或補充門牌、建坪後重查。";
+  return false;
+}
+
+function caseTitle() {
+  const C = S.C, L = S.LAST; if (!C) return "";
+  const dist = C.dist ? half(C.dist).replace(/^台南市/, "") : (L?.q.dist || "");
+  if (C.parcels.length) return `臺南市${dist}${C.sec} ${C.parcels[0].no}${C.parcels.length > 1 ? ` 等 ${C.parcels.length} 筆地號` : " 地號"}`;
+  if (L && L.label) return `臺南市${L.label}`;
+  const s = `${dist}${C.sec}${C.addrs[0] || ""}`;
+  return s ? `臺南市${s}` : "未命名標的";
+}
+
+const sqTxt = sqm => sqm != null ? `${d2(sqm)} ㎡（${toPing(sqm)} 坪）` : "—";
+const has = (...k) => calcPing() > 0 && k.every(x => S.units[x] > 0);
+const tierTxt = (lo, hi) => { const cp = calcPing(); return hi ? `${fmtW(cp * S.units[lo])} ～ ${fmtW(cp * S.units[hi])} 萬` : `${fmtW(cp * S.units[lo])} 萬`; };
+
+function compsSummary() {
+  const L = S.LAST;
+  if (!L) return DATA ? "未取得實價資料庫比對結果（請補行政區或路段）。" : "實價資料尚未載入。";
+  if (!L.base.length) return `${L.baseLabel || "此區"}${L.period}查無可比成交，建議以銀行估價或現場訪價為準。`;
+  let s = `${L.baseLabel}${L.period}可比成交 ${L.base.length} 筆（已排除親友、特殊交易）`;
+  if (L.unitsA.length >= 3) s += `，單價（不含車位）多落在 ${span(L.unitsA)} 萬/坪、中位 ${r1(median(L.unitsA))} 萬/坪`;
+  if (L.totB.length >= 2) s += `；含車位成交總價 ${spanInt(L.totB)} 萬`;
+  s += "。";
+  if (S.C.basis === "land") s += "以上為成屋建坪單價，僅供反推參考；本案以土地坪計價。";
+  return s;
+}
+
+function buildAdvice() {
+  const C = S.C, tips = [];
+  if (C.basis === "land") {
+    if ((C.exemptSqm || 0) > 0) {
+      const nos = C.parcels.filter(p => p.tax === 0).map(p => p.no.split("-")[0]);
+      tips.push(`${nos.length ? nos.join("、") + " 地號" : "減免地"}合計 ${d2(C.exemptSqm)}㎡（${toPing(C.exemptSqm)} 坪）稅額為 0，實務上多屬既成道路或公設持分，不宜按建地單價計價。`);
+    }
+    const cp = calcPing();
+    if (cp && cp < 30) tips.push(`一般土地僅約 ${cp} 坪，基地偏小，建蔽容積與臨路寬度決定能否獨立請照，可評估與鄰地整合。`);
+    tips.push("建議調閱最新土地登記謄本＋地籍圖，確認使用分區（都市計畫住宅區或非都市土地）、臨路情形與他項權利。");
+  } else {
+    tips.push("送估前請以謄本確認建坪（扣除車位坪數）、樓層與有無增建，並比對同棟近 12 個月成交。");
+    if (S.LAST && !S.LAST.q.no) tips.push("目前缺門牌號碼，無法比對同棟、同社區成交。");
+  }
+  const nim = S.env.filter(e => e.checked && e.cat === "nimby").map(e => e.name.split("（")[0]);
+  if (nim.length) tips.push(`周邊有勾選嫌惡設施（${nim.join("、")}），請現場確認距離與視線，開價時預留議價空間。`);
+  return tips.join("");
+}
+
+// ---------- 畫面 ----------
+function renderWorkbench() {
+  const C = S.C, cp = calcPing(), L = S.LAST;
+  $("wbBadge").textContent = C.basis === "land" ? "計價基礎：土地坪（素地）" : "計價基礎：建坪（成屋）";
+  $("wbTitle").textContent = caseTitle();
+  $("wbSub").textContent = C.basis === "land"
+    ? (C.totalSqm ? `總面積 ${sqTxt(C.totalSqm)}｜一般應稅 ${sqTxt(C.totalSqm - (C.exemptSqm || 0))}${C.exemptSqm ? `＋減免 ${sqTxt(C.exemptSqm)}` : ""}` : "尚未提供土地面積：請填總面積或在地號後接面積")
+    : (cp ? `建坪約 ${cp} 坪${L?.q.areaGuess ? "（" + L.q.areaGuess + "）" : ""}` : "尚未提供建坪：請填總面積或在文字中寫「建坪 ○○ 坪」");
+  $("wbTax").textContent = C.taxNote || "—";
+  $("wbTax").parentElement.classList.toggle("hidden", !C.taxNote);
+  const stats = C.basis === "land"
+    ? [["總面積", C.totalSqm ? `${toPing(C.totalSqm)} 坪` : "—", C.totalSqm ? `${d2(C.totalSqm)} ㎡` : ""],
+       ["一般應稅土地", C.totalSqm ? `${cp} 坪` : "—", C.totalSqm ? `${d2(C.totalSqm - (C.exemptSqm || 0))} ㎡，用來計價` : ""],
+       ["減免土地", C.exemptSqm ? `${toPing(C.exemptSqm)} 坪` : "0 坪", C.exemptSqm ? `${d2(C.exemptSqm)} ㎡，不計價` : "稅額 0 的地號會自動歸入"],
+       ["地號筆數", `${C.parcels.length} 筆`, ""]]
+    : [["計價建坪", cp ? `${cp} 坪` : "—", cp ? `${d2(cp / SQM2PING)} ㎡` : ""],
+       ["可比成交", L ? `${L.base.length} 筆` : "—", L?.baseLabel || ""],
+       ["單價中位", L && L.unitsA.length >= 3 ? `${r1(median(L.unitsA))}` : "—", "萬/坪（不含車位）"],
+       ["預計成交", (C.price || L?.q.price) ? `${C.price || L.q.price} 萬` : "—", ""]];
+  $("wbStats").innerHTML = stats.map(([a, b, c]) => `<div class="stat"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join("");
+  $("wbParcelWrap").classList.toggle("hidden", !C.parcels.length);
+  $("wbParcels").innerHTML = C.parcels.map(p => `<tr><td><b>${esc(p.no)}</b></td><td class="n">${p.sqm ?? "—"}</td><td class="n">${p.sqm != null ? toPing(p.sqm) : "—"}</td><td class="n ${p.tax === 0 ? "warn" : ""}">${p.tax != null ? p.tax.toLocaleString() : "—"}</td><td>${p.tax === 0 ? "減免地號（疑似道路／巷道或公設持分）" : p.tax > 0 ? "一般應稅土地（主力可建／住宅基地）" : "未填稅額"}</td></tr>`).join("");
+  $("unitSrc").textContent = S.unitSrc;
+  document.querySelectorAll("[data-u]").forEach(inp => { if (document.activeElement !== inp) inp.value = S.units[inp.dataset.u] ?? ""; });
+  renderTiers();
+  renderDist();
+}
+
+function renderTiers() {
+  const cp = calcPing(), u = S.units, unitNote = S.C.basis === "land" ? "僅計一般地" : "計價建坪";
+  $("tFloor").textContent = has("floor") ? tierTxt("floor") : "—";
+  $("tFloorU").textContent = u.floor ? `約 ${u.floor} 萬／坪（${unitNote}）` : "請輸入底價單價";
+  $("tFair").textContent = has("fairLo", "fairHi") ? tierTxt("fairLo", "fairHi") : "—";
+  $("tFairU").textContent = u.fairLo && u.fairHi ? `約 ${u.fairLo} ～ ${u.fairHi} 萬／坪` : "請輸入合理帶單價";
+  $("tAsk").textContent = has("askLo", "askHi") ? tierTxt("askLo", "askHi") : "—";
+  $("tAskU").textContent = u.askLo && u.askHi ? `約 ${u.askLo} ～ ${u.askHi} 萬／坪` : "請輸入開價單價";
+  const max = Math.max(60, Math.ceil((u.askHi || 0) * 1.5));
+  $("sim").max = max; $("simMax").textContent = `${max} 萬/坪`;
+  if (S.sim == null) S.sim = u.fairLo && u.fairHi ? r1((u.fairLo + u.fairHi) / 2) : 10;
+  $("sim").value = S.sim;
+  $("simOut").textContent = cp ? `${S.sim} 萬／坪 × ${cp} 坪 → 推估總價 ${r1(cp * S.sim).toLocaleString()} 萬` : `${S.sim} 萬／坪（尚缺計價坪數）`;
+}
+
+function renderDist() {
+  const L = S.LAST, box = $("distBox");
+  if (!L || L.unitsA.length < 3) { box.innerHTML = ""; return; }
+  const u = L.unitsA, lo = Math.floor(Math.min(...u)), hi = Math.ceil(Math.max(...u)), n = 8, step = Math.max(1, Math.ceil((hi - lo) / n));
+  const b = Array.from({ length: n }, (_, i) => ({ from: lo + i * step, c: 0 })).filter(x => x.from <= hi);
+  u.forEach(v => { const i = Math.min(b.length - 1, Math.floor((v - lo) / step)); b[i].c++; });
+  const mx = Math.max(...b.map(x => x.c));
+  box.innerHTML = `<h3>${esc(L.baseLabel)}實價單價分布（不含車位，${u.length} 筆）${S.C.basis === "land" ? "<span class='hint'>－成屋建坪單價，僅供反推</span>" : ""}</h3>
+    <div class="bars">${b.map(x => `<div style="height:${Math.max(2, x.c / mx * 100)}%"><span>${x.c || ""}</span></div>`).join("")}</div>
+    <div class="barlbl">${b.map(x => `<span>${x.from}～${x.from + step}</span>`).join("")}</div><p class="hint" style="margin:2px 0 0">單位：萬／坪</p>`;
+}
+
+function renderEnv() {
+  const items = S.env.filter(e => S.envFilter === "all" || e.cat === S.envFilter);
+  $("envList").innerHTML = items.map(e => `<label class="envi ${e.checked ? "on" : "off"}"><input type="checkbox" data-env="${esc(e.id)}" ${e.checked ? "checked" : ""}><div><div><span class="badge b-${e.cat}">${CAT[e.cat]}</span>${e.dist ? `<span class="hint">${esc(e.dist)}</span>` : ""}</div><b>${esc(e.name)}</b><div class="hint">${esc(e.impact)}</div></div></label>`).join("") || `<p class="hint">這個分類還沒有項目。</p>`;
+  const n = S.env.filter(e => e.checked).length;
+  $("envCount").textContent = `（已勾選 ${n} 項）`;
+}
+
+function envSummary() {
+  const on = S.env.filter(e => e.checked), nm = e => e.name.split("（")[0];
+  const am = on.filter(e => e.cat === "amenity").map(nm), ni = on.filter(e => e.cat === "nimby").map(nm), po = on.filter(e => e.cat === "policy").map(nm);
+  return `加分機能：${am.length ? am.join("、") : "尚未勾選"}。都計利多：${po.length ? po.join("、") : "無勾選"}。風險／嫌惡提醒：${ni.length ? ni.join("、") : "未勾選緊鄰嫌惡設施"}。`;
+}
+
+function renderWatermark() {
+  const n = S.wm.density === "sparse" ? 18 : S.wm.density === "dense" ? 60 : 34;
+  const g = $("wmGrid");
+  g.style.gap = S.wm.density === "sparse" ? "72px 56px" : S.wm.density === "dense" ? "26px 16px" : "46px 30px";
+  g.innerHTML = Array.from({ length: n }, () => `<span style="opacity:${(S.wm.opacity / 100).toFixed(2)}">${esc(S.wm.text || "宏國地政｜易丞地政")}</span>`).join("");
+}
+
+function renderSide() {
+  const C = S.C, cp = calcPing();
+  $("rDate").textContent = TODAY;
+  $("rTitle").textContent = caseTitle();
+  $("rArea").textContent = C.basis === "land" ? (C.totalSqm ? `${toPing(C.totalSqm)} 坪（一般 ${cp} 坪）` : "—") : (cp ? `建坪 ${cp} 坪` : "—");
+  $("rAsk").textContent = has("askLo", "askHi") ? tierTxt("askLo", "askHi") : "—";
+  $("rFair").textContent = has("fairLo", "fairHi") ? tierTxt("fairLo", "fairHi") : "—";
+  $("rFloor").textContent = has("floor") ? tierTxt("floor") : "—";
+  $("rComps").textContent = compsSummary();
+  $("rEnv").textContent = envSummary();
+  $("rNote").textContent = $("advisor").value.trim() || "—";
+  renderWatermark();
+  $("packText").value = S.pack === "ai" ? aiPack() : lineReply();
+}
+
+function renderV2() { if (!S.C) return; renderWorkbench(); renderEnv(); renderSide(); }
+
+// ---------- 文字產出 ----------
+function aiPack() {
+  const C = S.C, cp = calcPing(), u = S.units, L = S.LAST;
+  const comps = (L?.pick || []).slice(0, 5).map(x => { const r = x.r; return `   - ${fmtDate(r[F.date]).slice(0, 7)}｜${r[F.dist]}${r[F.addr]}｜${r[F.btype]}｜建坪 ${r[F.bld]}｜總價 ${r[F.total].toLocaleString()} 萬${isWhole(r) ? `（${r[F.unit]} 萬/坪）` : "（含車位未拆價）"}`; }).join("\n") || "   - （資料庫無可比成交）";
+  const env = S.env.filter(e => e.checked).map(e => `   - [${CAT[e.cat]}] ${e.name}${e.dist ? "（" + e.dist + "）" : ""}：${e.impact}`).join("\n") || "   - （未勾選）";
+  const area = C.basis === "land"
+    ? `總面積 ${sqTxt(C.totalSqm)}；一般應稅土地 ${cp} 坪${C.exemptSqm ? `；減免面積 ${toPing(C.exemptSqm)} 坪（疑似道路／公設持分，不計價）` : ""}`
+    : `建坪 ${cp || "—"} 坪`;
+  return `【請幫我製作「宏國地政｜易丞地政」專業估價簡報／圖卡，並加上防偽浮水印】
+1. 標的資訊：${caseTitle()}${C.parcels.length ? `（地號：${C.parcels.map(p => p.no).join("、")}）` : ""}${C.taxNote ? `；${C.taxNote}` : ""}
+2. 面積拆算：${area}
+3. 估價結論（計價基礎：${C.basis === "land" ? "土地坪" : "建坪"}）：
+   - 保守底價：${has("floor") ? `約 ${tierTxt("floor")}（${u.floor} 萬/坪）` : "未設定"}
+   - 合理成交帶：${has("fairLo", "fairHi") ? `${tierTxt("fairLo", "fairHi")}（${u.fairLo}～${u.fairHi} 萬/坪）` : "未設定"}
+   - 建議開價：${has("askLo", "askHi") ? `${tierTxt("askLo", "askHi")}（${u.askLo}～${u.askHi} 萬/坪）` : "未設定"}
+4. 實價行情摘要：${compsSummary()}
+5. 周邊實價登錄參考（內政部實價登錄）：
+${comps}
+6. 周邊機能、嫌惡設施與都計利多：
+${env}
+7. 地政士專業提醒：${$("advisor").value.trim() || "—"}
+8. 視覺規範：深海藍(#0f2942)＋琥珀金為主色，斜向壓印「${S.wm.text}」浮水印；註明「僅供參考，實際以銀行正式估價與成交結果為準」。`;
+}
+
+function lineReply() {
+  const C = S.C, cp = calcPing(), L = [];
+  L.push(`您好，剛幫您查完【${caseTitle()}】${C.parcels.length ? "的稅單資料與" : ""}附近實價登錄了！`);
+  L.push("", "1️⃣ 面積先幫您拆算清楚：");
+  if (C.basis === "land" && C.totalSqm) {
+    if ((C.exemptSqm || 0) > 0) {
+      const ex = C.parcels.filter(p => p.tax === 0).map(p => p.no.split("-")[0]), ok = C.parcels.filter(p => p.tax > 0).map(p => p.no.split("-")[0]);
+      L.push(`${C.parcels.length ? `這 ${C.parcels.length} 筆地號` : "土地"}總面積 ${d2(C.totalSqm)} ㎡（約 ${toPing(C.totalSqm)} 坪），其中${ex.length ? " " + ex.join("、") + " " : ""}合計 ${d2(C.exemptSqm)} ㎡（約 ${toPing(C.exemptSqm)} 坪）稅額是 0 元，實務上多屬道路或公設用地；真正可計價的一般土地${ok.length ? "是 " + ok.join("、") + " " : ""}共 ${d2(C.totalSqm - C.exemptSqm)} ㎡（約 ${cp} 坪）。`);
+    } else L.push(`土地總面積 ${d2(C.totalSqm)} ㎡（約 ${cp} 坪），全部以一般土地計價。`);
+  } else if (cp) L.push(`建坪約 ${cp} 坪${S.LAST?.q.areaGuess ? "（依同棟同格局推定，請以謄本為準）" : ""}。`);
+  else L.push("目前還缺面積資料，麻煩提供謄本或權狀坪數。");
+  L.push("", "2️⃣ 附近實價與開價建議：", compsSummary());
+  if (has("fairLo", "fairHi")) {
+    let s = `👉 以 ${cp} 坪換算，市場合理帶約 ${tierTxt("fairLo", "fairHi")}`;
+    if (has("askLo", "askHi")) s += `；如果要掛賣留議價空間，建議可開 ${tierTxt("askLo", "askHi")} 試水溫`;
+    if (has("floor")) s += `（若需快速變現，底價約 ${tierTxt("floor")}）`;
+    L.push(s + "。");
+  } else L.push("👉 可比資料還不夠，開價建議等補齊資料後再提供。");
+  L.push("", "3️⃣ 提醒補件確認：", $("advisor").value.trim() || "建議先調閱最新謄本確認產權。");
+  L.push("", "以上依內政部實價登錄整理，僅供參考；實際以銀行正式估價與成交結果為準。", "宏國地政｜易丞地政 ☎06-258-2589");
+  return L.join("\n");
+}
+
+// ---------- 高解析防偽 PNG ----------
+const FONT = '"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif';
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  for (const para of String(text).split("\n")) {
+    let line = "";
+    for (const ch of para) { if (line && ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch; } else line += ch; }
+    out.push(line);
+  }
+  return out;
+}
+function drawReport(ctx, W, dry) {
+  const pad = 56, inner = W - pad * 2 - 60;
+  let y = 0;
+  const box = (h, fill, stroke) => { if (!dry) { ctx.fillStyle = fill; ctx.fillRect(pad, y, W - pad * 2, h); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.strokeRect(pad, y, W - pad * 2, h); } } };
+  const txt = (s, x, yy, font, color) => { if (!dry) { ctx.font = font; ctx.fillStyle = color; ctx.fillText(s, x, yy); } };
+  // 頁首
+  if (!dry) { ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, W, 99999); ctx.fillStyle = "#0f2942"; ctx.fillRect(0, 0, W, 210); }
+  txt("宏國地政｜易丞地政 專屬估價與環境情資卡", pad, 72, `bold 28px ${FONT}`, "#fbbf24");
+  ctx.font = `bold 42px ${FONT}`;
+  const tl = wrapLines(ctx, caseTitle(), W - pad * 2).slice(0, 1);
+  txt(tl[0], pad, 140, `bold 42px ${FONT}`, "#ffffff");
+  txt(`製表日 ${TODAY}｜計價基礎：${S.C.basis === "land" ? "土地坪（素地）" : "建坪（成屋）"}`, pad, 186, `24px ${FONT}`, "#cbd5e1");
+  y = 240;
+  const section = (title, lines, opt = {}) => {
+    ctx.font = opt.font || `25px ${FONT}`;
+    const body = lines.flatMap(l => typeof l === "string" ? wrapLines(ctx, l, inner).map(t => ({ t })) : wrapLines(ctx, l.t, inner).map(t => ({ ...l, t })));
+    const lh = opt.lh || 40, h = 80 + body.length * lh + 20;
+    box(h, opt.bg || "#ffffff", opt.stroke || "#cbd5e1");
+    txt(title, pad + 30, y + 52, `bold 29px ${FONT}`, opt.titleColor || "#0f172a");
+    body.forEach((l, i) => txt(l.t, pad + 30, y + 100 + i * lh, l.font || opt.font || `25px ${FONT}`, l.color || opt.color || "#334155"));
+    y += h + 26;
+  };
+  const C = S.C, cp = calcPing();
+  section("一、面積拆算與三段開價", [
+    C.basis === "land" ? `總面積：${sqTxt(C.totalSqm)}｜一般計價地：${cp} 坪${C.exemptSqm ? `｜減免：${toPing(C.exemptSqm)} 坪` : ""}` : `計價建坪：${cp || "—"} 坪`,
+    { t: `保守底價：${has("floor") ? tierTxt("floor") + `（${S.units.floor} 萬/坪）` : "—"}`, color: "#334155", font: `bold 27px ${FONT}` },
+    { t: `合理成交帶：${has("fairLo", "fairHi") ? tierTxt("fairLo", "fairHi") + `（${S.units.fairLo}～${S.units.fairHi} 萬/坪）` : "—"}`, color: "#0369a1", font: `bold 31px ${FONT}` },
+    { t: `建議開價區間：${has("askLo", "askHi") ? tierTxt("askLo", "askHi") + `（${S.units.askLo}～${S.units.askHi} 萬/坪）` : "—"}`, color: "#b45309", font: `bold 31px ${FONT}` }
+  ], { lh: 48 });
+  const picks = (S.LAST?.pick || []).slice(0, 5).map(x => { const r = x.r; return `• ${fmtDate(r[F.date]).slice(0, 7)}｜${r[F.addr]}｜建坪 ${r[F.bld]}｜${r[F.total].toLocaleString()} 萬${isWhole(r) ? `（${r[F.unit]} 萬/坪）` : "（含車位）"}`; });
+  section("二、實價登錄行情摘要", [compsSummary(), ...picks.map(t => ({ t, font: `23px ${FONT}`, color: "#475569" }))]);
+  const env = S.env.filter(e => e.checked).slice(0, 8).map(e => ({ t: `${e.cat === "nimby" ? "[風險]" : e.cat === "policy" ? "[利多]" : "[機能]"} ${e.name}${e.impact ? "－" + e.impact : ""}`, color: e.cat === "nimby" ? "#be123c" : e.cat === "policy" ? "#0369a1" : "#047857" }));
+  section("三、周邊環境雷達（機能 × 嫌惡 × 利多）", env.length ? env : ["未勾選環境項目"], { font: `23px ${FONT}` });
+  section("四、地政士實務提醒", [$("advisor").value.trim() || "—"], { bg: "#fef3c7", stroke: "#fcd34d", titleColor: "#92400e", color: "#92400e", font: `bold 23px ${FONT}`, lh: 37 });
+  txt("製表：宏國地政士事務所｜易丞地政　※ 僅供內部估價參考，嚴禁未經授權轉載竄改", pad, y + 20, `21px ${FONT}`, "#64748b");
+  return y + 60;
+}
+
+function exportPNG() {
+  if (!S.C) return toast("請先查行情再匯出");
+  const W = 1080, scale = 2, cv = $("exportCanvas"), ctx = cv.getContext("2d");
+  cv.width = W; cv.height = 100;
+  const H = drawReport(ctx, W, true);
+  cv.width = W * scale; cv.height = H * scale;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.textBaseline = "alphabetic";
+  drawReport(ctx, W, false);
+  // 斜向防偽浮水印
+  ctx.save();
+  ctx.translate(W / 2, H / 2); ctx.rotate(-25 * Math.PI / 180);
+  ctx.fillStyle = `rgba(15,41,66,${(S.wm.opacity / 100).toFixed(2)})`;
+  ctx.font = `bold 34px ${FONT}`; ctx.textAlign = "center";
+  const sx = S.wm.density === "sparse" ? 520 : S.wm.density === "dense" ? 340 : 420, sy = S.wm.density === "sparse" ? 280 : S.wm.density === "dense" ? 160 : 210;
+  const R = Math.hypot(W, H);
+  for (let x = -R; x <= R; x += sx) for (let y = -R; y <= R; y += sy) ctx.fillText(S.wm.text || "宏國地政｜易丞地政", x, y);
+  ctx.restore();
+  const name = `宏國易丞地政_估價情資_${caseTitle().replace(/[\\/:*?"<>|\s]+/g, "_")}_${TODAY}.png`;
+  cv.toBlob(b => {
+    const url = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    toast("已匯出含防偽浮水印的 PNG 圖卡");
+  }, "image/png");
+}
+
+// ---------- 主流程 ----------
+function analyze() {
+  S.C = collectCase();
+  if (!S.C.text && !S.C.parcels.length) { toast("請先輸入門牌、地號或貼上文字"); return; }
+  S.LAST = DATA && S.C.text ? run(S.C.text) : null;
+  if (!DATA) $("out").innerHTML = `<div class="card"><p class="warn">實價資料尚未載入完成，請稍候再按一次「查行情」。</p></div>`;
+  else if (!S.C.text) $("out").innerHTML = "";
+  if (S.C.basis === "bld") S.C.areaPing = S.LAST?.q.area || (S.C.totalSqm ? toPing(S.C.totalSqm) : null);
+  if (!S.unitsManual) autoUnits();
+  S.sim = null;
+  if (!S.advisorEdited) $("advisor").value = buildAdvice();
+  $("result").classList.remove("hidden");
+  renderV2();
+}
+
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll("#modeTabs button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+  $("pnParcel").classList.toggle("hidden", m === "line");
+  $("pnLine").classList.toggle("hidden", m !== "line");
+  $("pnImage").classList.toggle("hidden", m !== "image");
+}
+
+function resetAll() {
+  ["fDist", "fSec", "fPrice", "fParcels", "fArea", "fExempt", "fTax", "q"].forEach(id => $(id).value = "");
+  $("fType").value = ""; $("fBasis").value = "auto"; $("fAreaUnit").value = "sqm";
+  $("file").value = ""; $("pvImg").classList.add("hidden"); $("pvImg").removeAttribute("src"); $("pvPh").classList.remove("hidden");
+  Object.assign(S, { env: ENV_DEFAULT(), units: {}, unitsManual: false, unitSrc: "", sim: null, advisorEdited: false, C: null, LAST: null });
+  $("advisor").value = ""; $("out").innerHTML = ""; $("result").classList.add("hidden");
+}
+
+document.querySelectorAll("#modeTabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$("go").onclick = analyze;
+$("months").onchange = () => { if (S.C) analyze(); };
+$("clear").onclick = () => { resetAll(); (S.mode === "line" ? $("q") : $("fDist")).focus(); };
+document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { resetAll(); setMode("line"); $("q").value = b.dataset.ex; analyze(); });
+$("sampleA").onclick = () => {
+  resetAll(); setMode("parcel");
+  $("fDist").value = SAMPLE_A.dist; $("fSec").value = SAMPLE_A.sec; $("fType").value = SAMPLE_A.type;
+  $("fParcels").value = SAMPLE_A.parcels; $("fTax").value = SAMPLE_A.tax;
+  S.env = SAMPLE_A.env.map(e => ({ ...e })); S.units = { ...SAMPLE_A.units }; S.unitsManual = true;
+  analyze();
+  S.unitSrc = "範本示範單價（手動設定，東中段建地行情參考），可直接修改；按「依實價重新帶入」不適用素地。";
+  renderWorkbench();
+};
+$("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) return toast("請選擇圖片檔");
+  const rd = new FileReader();
+  rd.onload = ev => { $("pvImg").src = ev.target.result; $("pvImg").classList.remove("hidden"); $("pvPh").classList.add("hidden"); toast(`已載入 ${f.name}，請對照圖片填寫下方欄位`); };
+  rd.readAsDataURL(f);
+};
+$("pvImg").onclick = () => { const w = window.open(); if (w) { w.document.title = "稅單預覽"; const im = w.document.createElement("img"); im.src = $("pvImg").src; im.style.maxWidth = "100%"; w.document.body.appendChild(im); } };
+document.querySelectorAll("[data-u]").forEach(inp => inp.oninput = () => {
+  const v = parseFloat(inp.value); if (v > 0) S.units[inp.dataset.u] = v; else delete S.units[inp.dataset.u];
+  S.unitsManual = true; S.unitSrc = "手動設定單價。"; $("unitSrc").textContent = S.unitSrc;
+  renderTiers(); renderSide();
+});
+$("unitAuto").onclick = () => {
+  if (!S.C) return;
+  S.unitsManual = false; autoUnits(); S.sim = null; renderWorkbench(); renderSide();
+  toast(Object.keys(S.units).length ? "已依實價重新帶入單價" : "資料不足，無法自動帶入");
+};
+$("sim").oninput = e => { S.sim = parseFloat(e.target.value); renderTiers(); };
+$("envList").addEventListener("change", e => {
+  const id = e.target.dataset?.env; if (!id) return;
+  const it = S.env.find(x => x.id === id); if (it) it.checked = e.target.checked;
+  if (!S.advisorEdited && S.C) $("advisor").value = buildAdvice();
+  renderEnv(); renderSide();
+});
+document.querySelectorAll("#envTabs button").forEach(b => b.onclick = () => {
+  S.envFilter = b.dataset.f; document.querySelectorAll("#envTabs button").forEach(x => x.classList.toggle("on", x === b)); renderEnv();
+});
+$("envAdd").onclick = () => {
+  const name = $("envName").value.trim(); if (!name) return toast("請輸入項目名稱");
+  S.env.push({ id: "u" + Date.now(), cat: $("envCat").value, name, dist: "", impact: $("envImpact").value.trim(), checked: true });
+  $("envName").value = ""; $("envImpact").value = "";
+  if (!S.advisorEdited && S.C) $("advisor").value = buildAdvice();
+  renderEnv(); renderSide();
+};
+$("advisor").oninput = () => { S.advisorEdited = true; if (S.C) renderSide(); };
+$("wmText").oninput = e => { S.wm.text = e.target.value; renderWatermark(); if (S.C) $("packText").value = S.pack === "ai" ? aiPack() : lineReply(); };
+$("wmOp").oninput = e => { S.wm.opacity = +e.target.value; $("wmOpVal").textContent = `${S.wm.opacity}%`; renderWatermark(); };
+$("wmDen").onchange = e => { S.wm.density = e.target.value; renderWatermark(); };
+document.querySelectorAll("#packTabs button").forEach(b => b.onclick = () => {
+  S.pack = b.dataset.p; document.querySelectorAll("#packTabs button").forEach(x => x.classList.toggle("on", x === b)); if (S.C) renderSide();
+});
+$("copyPack").onclick = () => { if ($("packText").value) copyText($("packText").value); };
+$("btnPng").onclick = exportPNG;
+$("btnPrint").onclick = () => { if (!S.C) return toast("請先查行情再列印"); window.print(); };
 </script>
 </body>
 </html>
