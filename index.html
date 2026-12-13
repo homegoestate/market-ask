@@ -142,7 +142,7 @@ label.f textarea{min-height:76px}
     <div class="row" style="margin:0">
       <span class="hint">範本：</span>
       <button class="chip" id="sampleA" type="button">東山東中段稅單（土地）</button>
-      <button class="chip" type="button" data-ex="1151120 永慶銘星*文綺KIKI&#10;標的位置：東橋七路191號十一樓之6&#10;預計成交價：1350萬元，一年內取得，成交價為1150萬">貼 LINE 送估文字</button>
+      <button class="chip" type="button" data-ex="1151120 永慶銘星*文綺KIKI&#10;標的位置：永康區東橋七路191號十一樓之6&#10;預計成交價：1350萬元，一年內取得，成交價為1150萬">貼 LINE 送估文字</button>
       <button class="chip" type="button" data-ex="安平區 華廈 屋齡20年內 30坪">路段＋條件</button>
     </div>
   </div>
@@ -192,7 +192,7 @@ label.f textarea{min-height:76px}
     </div>
 
     <div class="row">
-      <label class="hint">期間 <select id="months"><option value="6">近 6 個月</option><option value="12" selected>近 12 個月</option><option value="24">全部（2025 起）</option></select></label>
+      <label class="hint">期間 <select id="months"><option value="6">近 6 個月</option><option value="12" selected>近 12 個月</option><option value="24">全部收錄期間</option></select></label>
       <button class="primary" id="go" type="button">查行情並產生報告</button>
       <button id="clear" type="button">清空換案</button>
     </div>
@@ -299,7 +299,7 @@ label.f textarea{min-height:76px}
     <p class="hint">第二階段接入：LINE 估價系統收到的銀行回覆會在這裡依同棟、同路段統計，與實價登錄一起比對。目前尚未接入。</p>
   </div>
 
-  <p class="foot">資料來源：內政部不動產交易實價查詢服務網開放資料（政府資料開放授權條款－第1版），本頁依公司規則篩選與整理；非正式估價、銀行回覆或核貸承諾。本頁不保存查詢內容，上傳的圖片只在本機預覽。</p>
+  <p class="foot">資料來源：內政部不動產交易實價查詢服務網開放資料（政府資料開放授權條款－第1版），經台南房產地圖 V5 分區匯出。本頁先讀索引，再只下載所查行政區；單價沿用已扣車位的 unitWan，沒有公布就不回算。非正式估價、銀行回覆或核貸承諾。本頁不保存查詢內容，上傳的圖片只在本機預覽。</p>
 </div>
 <div id="toast" class="toast hidden"></div>
 <canvas id="exportCanvas" class="hidden"></canvas>
@@ -307,6 +307,7 @@ label.f textarea{min-height:76px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { F, MARKET_REF_BASE, adaptRow, districtIn, doorMatch, extractRoad, fetchDistrictFile, fetchMarketIndex, normText } from "./market-ref.js";
 
 // ---------- 登入閘門：與 HomeGo ERP 同一個 Firebase 專案 ----------
 const ERP_ORIGIN = "https://homegoestate.github.io";
@@ -337,31 +338,61 @@ window.addEventListener("message", e => {
   if (e.data?.type === "HG_ERP_SESSION" && e.data.session?.name) openApp(e.data.session.name);
 });
 
-// ---------- 資料 ----------
-const F = { id:0, dist:1, road:2, addr:3, date:4, btype:5, total:6, unit:7, bld:8, main:9, done:10, floor:11, floors:12, room:13, hall:14, bath:15, lift:16, park:17, note:18, use:19, parkPing:20, parkWan:21 };
-const parkText = r => r[F.park] === "車位已拆" ? `車位 ${r[F.parkWan]} 萬${r[F.parkPing] ? "／" + r[F.parkPing] + " 坪" : ""}` : r[F.park] === "車位未拆價" ? `含車位（未拆價${r[F.parkPing] ? "，" + r[F.parkPing] + " 坪" : ""}）` : "無車位";
-const shortAddr = (r, road) => r[F.addr].startsWith(road) ? r[F.addr].slice(road.length) : r[F.addr];
+// ---------- 資料：只先抓索引，查到行政區才抓該區 ----------
+const parkText = r => r[F.park] === "車位已拆" ? "車位已拆（價與面積未另列）" : r[F.park] === "車位未拆價" ? "含車位（未拆價）" : "無車位";
+const shortAddr = (r, road) => {
+  const n = normText(r[F.addr]);
+  const key = normText(road);
+  const i = key ? n.indexOf(key) : -1;
+  return i >= 0 ? n.slice(i + key.length) : (r[F.addr] || "");
+};
 let DATA = null, ROADS = [], DISTS = [];
+const loadedDistricts = new Set();
+let indexPromise = null;
+function metaLine() {
+  const m = DATA?.meta;
+  if (!m) return "";
+  return `基準日 ${m.asOf}（與台南房產地圖 V5 相同），全市 ${Number(m.count).toLocaleString()} 筆。查詢時只載入所選行政區；單價沿用已扣車位的 unitWan，沒有公布就留空。`;
+}
+function rebuildRoads() {
+  ROADS = [...new Set(DATA.rows.map(r => r[F.road]).filter(Boolean))].sort((a, b) => b.length - a.length);
+}
 async function loadData() {
   const metaEl = document.getElementById("meta");
-  metaEl.textContent = "資料載入中…";
-  try {
-    const res = await fetch("data/tainan.json?v=20261120b", { credentials: "omit" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    DATA = await res.json();
-    ROADS = [...new Set(DATA.rows.map(r => r[F.road]).filter(Boolean))].sort((a, b) => b.length - a.length);
-    DISTS = [...new Set(DATA.rows.map(r => r[F.dist]))];
+  metaEl.textContent = "正在讀取行情索引…";
+  indexPromise = (async () => {
+    const index = await fetchMarketIndex(MARKET_REF_BASE);
+    DISTS = Object.keys(index.files);
+    DATA = { meta: { asOf: index.asOf, to: Number(String(index.asOf).replaceAll("-", "")), count: index.transactionCount }, index, rows: [] };
     document.getElementById("distList").innerHTML = DISTS.map(d => `<option value="${esc(d)}">`).join("");
-    const m = DATA.meta;
-    metaEl.textContent = `臺南市成屋（含房地、建物）${m.count.toLocaleString()} 筆；交易日 ${fmtDate(m.from)} 至 ${fmtDate(m.to)}；資料整理日 ${m.builtAt}。`;
-  } catch (err) {
-    metaEl.innerHTML = `<span class="warn">資料載入失敗（${esc(err.message)}），請重新整理。</span>`;
+    metaEl.textContent = metaLine();
+    return index;
+  })();
+  try { await indexPromise; }
+  catch (err) {
+    indexPromise = null;
+    metaEl.innerHTML = `<span class="warn">行情索引載入失敗（${esc(err.message)}）。請確認台南房產地圖的分區行情已上線後再重新整理。</span>`;
   }
+}
+async function ensureDistrict(name) {
+  const index = await indexPromise;
+  if (!index?.files?.[name]) throw new Error("這次匯出沒有「" + name + "」");
+  if (loadedDistricts.has(name)) return;
+  const metaEl = document.getElementById("meta");
+  metaEl.textContent = `正在載入${name}成交…`;
+  const body = await fetchDistrictFile(index, name, MARKET_REF_BASE);
+  DATA.rows.push(...body.rows.map(adaptRow));
+  loadedDistricts.add(name);
+  rebuildRoads();
+  metaEl.textContent = `${metaLine()} 已載入${name} ${Number(body.count).toLocaleString()} 筆。`;
 }
 
 // ---------- 工具 ----------
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-const fmtDate = d => `${String(d).slice(0,4)}/${String(d).slice(4,6)}/${String(d).slice(6,8)}`;
+const fmtDate = d => { const s = String(d ?? ""); return /^\d{8}$/.test(s) ? `${s.slice(0,4)}/${s.slice(4,6)}/${s.slice(6,8)}` : "日期待核"; };
+const fmtNum = (v, digits = 1) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v))) ? "—" : Number(v).toLocaleString("zh-TW", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fmtTotal = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v))) ? "—" : Number(v).toLocaleString("zh-TW", { maximumFractionDigits: 1 });
+const roomText = r => `${r[F.room] == null ? "—" : r[F.room]}房${r[F.hall] == null ? "—" : r[F.hall]}廳${r[F.bath] == null ? "—" : r[F.bath]}衛`;
 const half = s => s.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/臺/g, "台");
 const CN = { 零:0, 一:1, 二:2, 兩:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10 };
 function cnNum(s) {
@@ -381,15 +412,15 @@ function parse(text) {
   const t = half(text).replace(/\s+/g, " ");
   const q = { raw: text };
   const tt = t.replace(/^台南市/, "");
-  q.dist = DISTS.find(d => tt.includes(d)) || "";
+  q.dist = districtIn(tt, DISTS) || "";
   const addrPart = (t.match(/(?:標的位置|位置|地址|門牌)[:：]?\s*([^\n，,]+)/) || [])[1] || t;
   // 先去掉行政區名稱，避免「東山區」被誤判成「東山」路段
   const noDist = s => q.dist ? s.split(q.dist).join(" ") : s;
   const ap = noDist(addrPart.replace(/台南市/g, ""));
-  q.road = ROADS.find(r => ap.includes(r)) || ROADS.find(r => noDist(tt).includes(r)) || "";
+  q.road = ROADS.find(r => ap.includes(r)) || ROADS.find(r => noDist(tt).includes(r)) || extractRoad(ap) || extractRoad(noDist(tt)) || "";
   if (q.road) {
     const after = ap.slice(ap.indexOf(q.road) + q.road.length);
-    const m = after.match(/^((?:\d+巷)?(?:\d+弄)?\d+(?:之\d+)?號)/);
+    const m = after.match(/^\s*((?:\d+巷)?(?:\d+弄)?\d+(?:之\d+)?號)/);
     if (m) q.no = m[1].replace(/之\d+號$/, "號");
     const f = after.match(/號(?:之\d+)?\s*(\d+|[一二三四五六七八九十]+)\s*(?:樓|F|f)/);
     if (f) q.floor = cnNum(f[1]);
@@ -408,9 +439,14 @@ function parse(text) {
 }
 
 // ---------- 查詢（17,811 筆實價資料庫） ----------
-const numOf = addr => { const m = addr.match(/(\d+)(?:之\d+)?號/); return m ? +m[1] : 0; };
-const laneOf = (addr, road) => { const m = addr.slice(road.length).match(/^((?:\d+巷)?(?:\d+弄)?)/); return m ? m[1] : ""; };
-const unitOf = addr => { const m = addr.match(/樓之(\d+)/); return m ? +m[1] : 0; };
+const numOf = addr => { const m = normText(addr).match(/(\d+)(?:之\d+)?號/); return m ? +m[1] : 0; };
+const laneOf = (addr, road) => {
+  const n = normText(addr), key = normText(road);
+  const i = key ? n.indexOf(key) : -1;
+  const tail = i >= 0 ? n.slice(i + key.length) : n;
+  const m = tail.match(/^((?:\d+巷)?(?:\d+弄)?)/);
+  return m ? m[1] : "";
+};
 const isWhole = r => r[F.park] !== "車位未拆價";   // 單價可直接比較（無車位或車位已拆價）
 const span = a => a.length >= 2 ? `${r1(pct(a, .25))}～${r1(pct(a, .75))}` : a.length ? `${r1(a[0])}` : "—";
 const spanInt = a => a.length >= 2 ? `${Math.round(pct(a, .25)).toLocaleString()}～${Math.round(pct(a, .75)).toLocaleString()}` : a.length ? Math.round(a[0]).toLocaleString() : "—";
@@ -425,7 +461,7 @@ function run(text) {
   const to = DATA.meta.to;
   const d = new Date(+String(to).slice(0,4), +String(to).slice(4,6) - 1 - months, +String(to).slice(6,8));
   const from = months >= 24 ? 0 : d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  const period = months >= 24 ? "2025 年以來" : `近 ${months} 個月`;
+  const period = months >= 24 ? "資料庫收錄期間" : `近 ${months} 個月`;
 
   if (!q.road && !q.dist) {
     out.innerHTML = `<div class="card"><h2>還缺路段</h2><p>請寫出行政區或路名，例如「永康區東橋七路191號」。</p></div>`;
@@ -434,34 +470,24 @@ function run(text) {
   const pool = DATA.rows.filter(r => r[F.date] >= from && (!q.road || r[F.road] === q.road) && (!q.dist || r[F.dist] === q.dist));
   if (q.road && !q.dist) { const ds = [...new Set(pool.map(r => r[F.dist]))]; if (ds.length > 1) q.multiDist = ds; }
 
-  // 同棟：同路段＋同門牌號；同社區（推定）：同巷弄、完成年 ±1、同總樓層、門牌相差 20 號內且同側
-  const sameBld = q.no ? DATA.rows.filter(r => r[F.road] === q.road && r[F.addr].startsWith(q.road + q.no) && (!q.dist || r[F.dist] === q.dist)) : [];
-  const ref = sameBld.find(r => r[F.done]) || null;
+  // 同棟：同路段＋同門牌主號。同社區用 V5 communityId，不用缺漏的總樓層去推定。
+  const sameBld = q.no ? DATA.rows.filter(r => r[F.road] === q.road && doorMatch(r[F.addr], q.road, q.no) && (!q.dist || r[F.dist] === q.dist)) : [];
+  const ref = sameBld.find(r => r[F.community]) || null;
   let commSet = new Set();
-  if (ref) {
-    const n0 = numOf(ref[F.addr]), lane0 = laneOf(ref[F.addr], q.road);
-    for (const r of pool) {
-      const n = numOf(r[F.addr]);
-      if (r[F.dist] === ref[F.dist] && laneOf(r[F.addr], q.road) === lane0 && Math.abs(r[F.done] - ref[F.done]) <= 1 &&
-          r[F.floors] === ref[F.floors] && n && Math.abs(n - n0) <= 20 && n % 2 === n0 % 2) commSet.add(r);
-    }
+  if (ref?.[F.community]) {
+    for (const r of pool) if (r[F.community] === ref[F.community]) commSet.add(r);
   }
   q.group = q.btype ? btypeGroup(q.btype) : ref ? btypeGroup(ref[F.btype]) : "";
-  // 沒寫坪數：用同門牌、同「之N」其他樓層的建坪推定
-  if (!q.area && q.unitNo && q.no) {
-    const twins = sameBld.filter(r => unitOf(r[F.addr]) === q.unitNo).map(r => r[F.bld]);
-    if (twins.length) { q.area = r1(median(twins)); q.areaGuess = `同門牌「之${q.unitNo}」其他樓層 ${twins.length} 筆推定`; }
-  }
   const refYear = q.age != null ? new Date().getFullYear() - q.age : ref ? ref[F.done] : 0;
 
   const reasons = r => {
     const why = [];
     if (r[F.use] && !/住|商業/.test(r[F.use])) why.push("非住家用途");
     if (SPECIAL.test(r[F.note])) why.push("特殊交易");
+    if (r[F.eligible] === false) why.push("地圖未列入可比");
     if (!r[F.unit] || r[F.unit] <= 0) why.push("無單價");
     if (q.group && btypeGroup(r[F.btype]) !== q.group) why.push("型態不同");
     if (refYear && r[F.done] && (q.ageWithin ? r[F.done] < refYear : Math.abs(r[F.done] - refYear) > 10)) why.push("屋齡差距大");
-    if (q.area && r[F.bld] && (r[F.bld] < q.area * 0.6 || r[F.bld] > q.area * 1.5)) why.push("坪數差距大");
     return why;
   };
   const rows = pool.map(r => ({ r, why: reasons(r), comm: commSet.has(r), bld: sameBld.includes(r) }));
@@ -471,15 +497,13 @@ function run(text) {
   const base = useComm ? comm : ok;
   const baseLabel = useComm ? "同社區" : q.road ? "同路段" : "同行政區";
 
-  // A. 單價（不含車位）：無車位或車位已拆價
-  const unitsA = base.filter(x => isWhole(x.r)).map(x => x.r[F.unit]);
-  // B. 含車位總價：車位未拆價、坪數相近（±15%）
-  const similar = x => !q.area || (x.r[F.bld] >= q.area * 0.85 && x.r[F.bld] <= q.area * 1.15);
-  const totB = base.filter(x => !isWhole(x.r) && similar(x)).map(x => x.r[F.total]);
+  // A. 單價（不含車位）：沿用 unitWan。null 不回算，也不拿含車位移轉坪冒充建坪去篩。
+  const unitsA = base.filter(x => isWhole(x.r) && Number.isFinite(x.r[F.unit]) && x.r[F.unit] > 0).map(x => x.r[F.unit]);
+  const totB = base.filter(x => !isWhole(x.r) && Number.isFinite(x.r[F.total])).map(x => x.r[F.total]);
 
   let est = null;
   if (q.area && unitsA.length >= 3) est = { lo: Math.round(q.area * pct(unitsA, .25)), mid: Math.round(q.area * median(unitsA)), hi: Math.round(q.area * pct(unitsA, .75)) };
-  const rangeB = q.area && totB.length >= 3 ? { lo: Math.round(pct(totB, .25)), mid: Math.round(median(totB)), hi: Math.round(pct(totB, .75)) } : null;
+  const rangeB = null;
   const bandForPrice = rangeB || est;
 
   const missing = [];
@@ -492,12 +516,14 @@ function run(text) {
   const label = `${q.dist || (ref ? ref[F.dist] : q.multiDist ? q.multiDist.join("／") : "")}${q.road}${q.no || ""}${q.floor ? " " + q.floor + "樓" : ""}${q.unitNo ? "之" + q.unitNo : ""}`;
   let html = `<div class="card"><h2>內部研判（實價資料庫）</h2>
     <div class="tags"><span>標的：${esc(label || "—")}</span>${q.group ? `<span>型態：${esc(q.group)}</span>` : ""}${q.area ? `<span>建坪：${q.area} 坪${q.areaGuess ? "（" + esc(q.areaGuess) + "）" : ""}</span>` : ""}${refYear ? `<span>${q.age != null ? "屋齡 " + q.age + " 年" + (q.ageWithin ? "內" : "") : "同棟完成 " + refYear + " 年"}</span>` : ""}${q.price ? `<span>預計成交：${q.price} 萬</span>` : ""}<span>期間：${period}</span></div>
+    ${q.no ? `<p class="hint" id="refMatch">基準日 ${esc(DATA.meta.asOf)}，此門牌在台南房產地圖 V5 有 ${sameBld.length.toLocaleString()} 筆成交。單價是同一欄 unitWan（已扣車位）；沒有公布的留空。</p>` : ""}
+    ${q.no && !sameBld.length ? `<p class="warn">這個門牌沒有出現在 V5 成交列。下面若還有單價，是同路段其他門牌，不是這戶。</p>` : ""}
     ${q.multiDist && !ref ? `<p class="warn">此路名在 ${q.multiDist.map(esc).join("、")} 都有，請補行政區以免混算。</p>` : ""}
-    ${ref ? `<p class="hint">同社區（推定）：同巷弄、完成 ${ref[F.done]}±1 年、同為 ${ref[F.floors]} 層、門牌相差 20 號內同側，期間內 ${commSet.size} 筆。名稱未經社區名冊核對。</p>` : ""}
+    ${ref ? `<p class="hint">同社區依地圖社區編號對應，此期間 ${commSet.size} 筆。這次匯出沒有總樓層，不再用樓層推定同社區。</p>` : ""}
     <div class="stats">
       <div class="stat"><small>${baseLabel}可比成交</small><b>${base.length} 筆</b><small>${useComm ? "同路段另有 " + ok.length + " 筆" : ref ? "同社區不足 3 筆，改用同路段" : ""}</small></div>
       <div class="stat"><small>單價（不含車位）</small><b>${unitsA.length >= 3 ? span(unitsA) : "—"}</b><small>${unitsA.length >= 3 ? "萬/坪，中位 " + r1(median(unitsA)) + "（" + unitsA.length + " 筆）" : "可直接算單價的不足 3 筆"}</small></div>
-      <div class="stat"><small>含車位成交總價${q.area ? "（坪數相近）" : "（各種坪數）"}</small><b>${totB.length >= 2 ? spanInt(totB) : "—"}</b><small>${totB.length >= 2 ? "萬，中位 " + Math.round(median(totB)).toLocaleString() + "（" + totB.length + " 筆）" : "車位未拆價的成交不足"}</small></div>
+      <div class="stat"><small>含車位成交總價（各種移轉坪）</small><b>${totB.length >= 2 ? spanInt(totB) : "—"}</b><small>${totB.length >= 2 ? "萬，中位 " + Math.round(median(totB)).toLocaleString() + "（" + totB.length + " 筆）" : "車位未拆價的成交不足"}</small></div>
       <div class="stat"><small>${q.area ? "以單價換算總價" : "總價換算"}</small><b>${est ? est.lo.toLocaleString() + "～" + est.hi.toLocaleString() : "—"}</b><small>${est ? "萬（建坪全數乘單價，無車位情境）" : "需建坪與 3 筆以上單價"}</small></div>
     </div>
     ${q.price && bandForPrice ? `<p>${q.price > bandForPrice.hi ? `<span class="warn">預計成交 ${q.price} 萬高於${rangeB ? "含車位成交" : "換算"}區間上緣（${bandForPrice.hi.toLocaleString()} 萬）</span>，送估時要準備理由（樓層、景觀、車位、裝潢）。` : q.price < bandForPrice.lo ? `<span class="ok">預計成交 ${q.price} 萬低於區間下緣（${bandForPrice.lo.toLocaleString()} 萬）</span>，銀行估價可能高於成交價。` : `預計成交 ${q.price} 萬落在${rangeB ? "含車位成交" : "換算"}區間（${bandForPrice.lo.toLocaleString()}～${bandForPrice.hi.toLocaleString()} 萬）內。`}</p>` : ""}
@@ -508,8 +534,7 @@ function run(text) {
   const L = [`【行情參考】${label}`];
   if (base.length) L.push(`${baseLabel}${period}可比成交 ${base.length} 筆（已排除親友、特殊交易等）。`);
   if (unitsA.length >= 3) L.push(`可直接計算單價者 ${unitsA.length} 筆，單價多落在 ${span(unitsA)} 萬/坪（不含車位）。`);
-  if (totB.length >= 2) L.push(`含車位${q.area ? "、坪數相近" : ""}的成交 ${totB.length} 筆，總價多落在 ${spanInt(totB)} 萬。`);
-  if (q.area && q.areaGuess) L.push(`坪數以同棟同格局推定約 ${q.area} 坪，請以謄本為準。`);
+  if (totB.length >= 2) L.push(`含車位的成交 ${totB.length} 筆，總價多落在 ${spanInt(totB)} 萬。`);
   if (!base.length || (unitsA.length < 3 && totB.length < 2)) L.push(`可比成交不足，暫不提供區間，建議以銀行估價為準。`);
   L.push(`以上依內政部實價登錄整理，僅供參考；實際以銀行正式估價與核貸結果為準。`);
   L.push(`宏國地政｜易丞地政 ☎06-258-2589`);
@@ -520,42 +545,43 @@ function run(text) {
   // 給銀行的送估參考（可直接轉發）
   const B = [`【送估參考】${label}`];
   if (q.price) B.push(`預計成交價：${q.price} 萬`);
-  if (ref) {
-    const nums = [...commSet].map(r => numOf(r[F.addr])).filter(Boolean);
-    B.push(`社區（依實價登錄推定）：${q.road}${laneOf(ref[F.addr], q.road)}${Math.min(...nums)}～${Math.max(...nums)}號一帶，${ref[F.btype]}，${ref[F.done]} 年完成，地上 ${ref[F.floors]} 層`);
-  }
-  if (q.area) B.push(`標的建坪：約 ${q.area} 坪${q.areaGuess ? "（" + q.areaGuess + "，以謄本為準）" : ""}`);
+  if (ref) B.push(`社區（與台南房產地圖同一社區）：${q.road}${q.no || ""}，${ref[F.btype] || "型態未載"}，${ref[F.done] ? ref[F.done] + " 年完成" : "完成年未公布"}`);
+  if (q.area) B.push(`標的建坪：約 ${q.area} 坪`);
   else if (useComm) {
     const buckets = new Map();
-    for (const x of comm) { const k = Math.round(x.r[F.bld]); const b = buckets.get(k) || { n: 0, room: x.r[F.room], park: 0 }; b.n++; if (x.r[F.park]) b.park++; buckets.set(k, b); }
+    for (const x of comm) {
+      if (!Number.isFinite(x.r[F.bld])) continue;
+      const k = Math.round(x.r[F.bld]);
+      const b = buckets.get(k) || { n: 0, room: x.r[F.room], park: 0 };
+      b.n++; if (x.r[F.park]) b.park++; buckets.set(k, b);
+    }
     const top = [...buckets.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 3).sort((a, b) => a[0] - b[0]);
-    B.push(`社區常見坪數：${top.map(([k, b]) => `約 ${k} 坪（${b.room} 房，${b.n} 筆，其中 ${b.park} 筆含車位）`).join("、")}`);
+    if (top.length) B.push(`社區常見移轉坪（含車位）：${top.map(([k, b]) => `約 ${k} 坪（${b.room ?? "—"} 房，${b.n} 筆，其中 ${b.park} 筆含車位）`).join("、")}`);
   }
-  const pick = base.filter(similar).sort((a, b) => (b.bld - a.bld) || b.r[F.date] - a.r[F.date]).slice(0, 6);
+  const byDate = (a, b) => (b.r[F.date] || 0) - (a.r[F.date] || 0);
+  const pick = base.slice().sort((a, b) => (b.bld - a.bld) || byDate(a, b)).slice(0, 6);
   if (pick.length) {
-    B.push(`${baseLabel}${period}成交（實價登錄${q.area ? "，坪數相近" : ""}）：`);
-    pick.forEach((x, i) => { const r = x.r; B.push(`${i + 1}. ${String(r[F.date]).slice(0,4)}/${String(r[F.date]).slice(4,6)} ${shortAddr(r, q.road)}｜建坪 ${r[F.bld]}｜${r[F.room]}房｜總價 ${r[F.total].toLocaleString()} 萬｜${parkText(r)}${isWhole(r) ? `｜單價 ${r[F.unit]} 萬/坪` : ""}`); });
+    B.push(`${baseLabel}${period}成交（實價登錄）：`);
+    pick.forEach((x, i) => { const r = x.r; B.push(`${i + 1}. ${fmtDate(r[F.date]).slice(0, 7)} ${shortAddr(r, q.road)}｜移轉坪 ${fmtNum(r[F.bld])}｜${r[F.room] ?? "—"}房｜總價 ${fmtTotal(r[F.total])} 萬｜${parkText(r)}${isWhole(r) && r[F.unit] != null ? `｜單價 ${fmtNum(r[F.unit])} 萬/坪` : ""}`); });
   }
   if (unitsA.length >= 3) B.push(`單價（不含車位）：${span(unitsA)} 萬/坪，中位 ${r1(median(unitsA))}（${unitsA.length} 筆）`);
-  if (totB.length >= 2) B.push(`含車位總價${q.area ? "（坪數相近）" : ""}：${spanInt(totB)} 萬，中位 ${Math.round(median(totB)).toLocaleString()}（${totB.length} 筆）`);
-  const parkSplit = base.filter(x => x.r[F.park] === "車位已拆" && x.r[F.parkWan] > 0).map(x => x.r[F.parkWan]);
-  if (parkSplit.length) B.push(`同區段已拆價車位：${spanInt(parkSplit)} 萬（${parkSplit.length} 筆）`);
-  B.push(`資料來源：內政部實價登錄（交易至 ${fmtDate(DATA.meta.to)}），宏國地政整理，僅供估價參考。`);
+  if (totB.length >= 2) B.push(`含車位總價：${spanInt(totB)} 萬，中位 ${Math.round(median(totB)).toLocaleString()}（${totB.length} 筆）`);
+  B.push(`資料來源：內政部實價登錄，台南房產地圖 V5 基準日 ${DATA.meta.asOf}（全市 ${Number(DATA.meta.count).toLocaleString()} 筆），宏國地政整理，僅供估價參考。`);
   const bankText = B.join("\n");
   html += `<div class="card"><h2>給銀行的送估參考（可直接轉發）</h2><pre class="reply" id="bankText">${esc(bankText)}</pre>
     <div class="row"><button class="primary" id="copyBank">複製給銀行</button><span class="hint" id="copiedBank"></span></div></div>`;
 
   // 明細
-  const list =rows.sort((a, b) => (b.bld - a.bld) || (b.comm - a.comm) || (a.why.length - b.why.length) || b.r[F.date] - a.r[F.date]).slice(0, 80);
+  const list = rows.sort((a, b) => (b.bld - a.bld) || (b.comm - a.comm) || (a.why.length - b.why.length) || byDate(a, b)).slice(0, 80);
   html += `<div class="card"><h2>成交明細（${rows.length} 筆，列前 ${list.length} 筆）</h2>
-    <p class="hint">深黃＝同棟；淺黃＝同社區（推定）；灰字＝不列入計算。單價欄：車位未拆價者為「總價÷建坪」，僅供參考，不列入單價統計。</p>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>交易日</th><th>門牌</th><th>型態</th><th>樓層</th><th class="n">總價(萬)</th><th class="n">建坪</th><th class="n">單價(萬/坪)</th><th>車位</th><th>完成</th><th>格局</th><th>備註／排除原因</th></tr></thead><tbody>
-    ${list.map(({ r, why, comm, bld }) => `<tr class="${bld ? "same" : comm ? "comm" : ""} ${why.length ? "out" : ""}"><td>${fmtDate(r[F.date])}</td><td>${esc(r[F.dist])} ${esc(r[F.addr])}</td><td>${esc(r[F.btype])}</td><td>${r[F.floor] || "-"}/${r[F.floors] || "-"}</td><td class="n">${r[F.total].toLocaleString()}</td><td class="n">${r[F.bld]}</td><td class="n">${r[F.unit] || "-"}</td><td>${esc(parkText(r))}</td><td>${r[F.done] || "-"}</td><td>${r[F.room]}房${r[F.hall]}廳${r[F.bath]}衛</td><td>${esc([r[F.note], ...why].filter(Boolean).join("；"))}</td></tr>`).join("")}
+    <p class="hint">深黃＝同棟；淺黃＝同社區；灰字＝不列入計算。移轉坪含車位。單價是 V5 已扣車位的 unitWan，顯示到小數 1 位；沒有公布就空白，不另除算。總樓層與車位價未隨這次匯出提供。</p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>交易日</th><th>門牌</th><th>型態</th><th>樓層</th><th class="n">總價(萬)</th><th class="n">移轉坪</th><th class="n">單價(萬/坪)</th><th>車位</th><th>完成</th><th>格局</th><th>備註／排除原因</th></tr></thead><tbody>
+    ${list.map(({ r, why, comm, bld }) => `<tr class="${bld ? "same" : comm ? "comm" : ""} ${why.length ? "out" : ""}"><td>${fmtDate(r[F.date])}</td><td>${esc(r[F.dist])} ${esc(r[F.addr])}</td><td>${esc(r[F.btype])}</td><td>${esc(r[F.floor] || "-")}/-</td><td class="n">${fmtTotal(r[F.total])}</td><td class="n">${fmtNum(r[F.bld])}</td><td class="n">${fmtNum(r[F.unit])}</td><td>${esc(parkText(r))}</td><td>${r[F.done] || "-"}</td><td>${roomText(r)}</td><td>${esc([r[F.note], ...why].filter(Boolean).join("；"))}</td></tr>`).join("")}
     </tbody></table></div></div>`;
   out.innerHTML = html;
   document.getElementById("copyBank").onclick = () => copyText(bankText, document.getElementById("copiedBank"));
   document.getElementById("copy").onclick = () => copyText(reply, document.getElementById("copied"));
-  return { q, base, ok, unitsA, totB, baseLabel, period, label, pick: pick.length ? pick : base.slice().sort((a, b) => b.r[F.date] - a.r[F.date]).slice(0, 6) };
+  return { q, base, ok, unitsA, totB, baseLabel, period, label, doorCount: sameBld.length, pick: pick.length ? pick : base.slice().sort(byDate).slice(0, 6) };
 }
 
 // ======================================================================
@@ -746,7 +772,10 @@ function renderWorkbench() {
   $("wbTitle").textContent = caseTitle();
   $("wbSub").textContent = C.basis === "land"
     ? (C.totalSqm ? `總面積 ${sqTxt(C.totalSqm)}｜一般應稅 ${sqTxt(C.totalSqm - (C.exemptSqm || 0))}${C.exemptSqm ? `＋減免 ${sqTxt(C.exemptSqm)}` : ""}` : "尚未提供土地面積：請填總面積或在地號後接面積")
-    : (cp ? `建坪約 ${cp} 坪${L?.q.areaGuess ? "（" + L.q.areaGuess + "）" : ""}` : "尚未提供建坪：請填總面積或在文字中寫「建坪 ○○ 坪」");
+    : (cp ? `建坪約 ${cp} 坪` : "尚未提供建坪：請填總面積或在文字中寫「建坪 ○○ 坪」");
+  if (L?.q.no) $("wbSub").textContent += `。此門牌在台南房產地圖 V5 有 ${L.doorCount.toLocaleString()} 筆成交（基準日 ${DATA.meta.asOf}）`;
+  if (L?.q.no && L.doorCount === 0) $("wbSub").textContent += "；若下方出現單價，是同路段其他門牌，不是這戶";
+  if (L?.q.no) $("wbSub").textContent += "。";
   $("wbTax").textContent = C.taxNote || "—";
   $("wbTax").parentElement.classList.toggle("hidden", !C.taxNote);
   const stats = C.basis === "land"
@@ -834,7 +863,7 @@ function renderV2() { if (!S.C) return; renderWorkbench(); renderEnv(); renderSi
 // ---------- 文字產出 ----------
 function aiPack() {
   const C = S.C, cp = calcPing(), u = S.units, L = S.LAST;
-  const comps = (L?.pick || []).slice(0, 5).map(x => { const r = x.r; return `   - ${fmtDate(r[F.date]).slice(0, 7)}｜${r[F.dist]}${r[F.addr]}｜${r[F.btype]}｜建坪 ${r[F.bld]}｜總價 ${r[F.total].toLocaleString()} 萬${isWhole(r) ? `（${r[F.unit]} 萬/坪）` : "（含車位未拆價）"}`; }).join("\n") || "   - （資料庫無可比成交）";
+  const comps = (L?.pick || []).slice(0, 5).map(x => { const r = x.r; return `   - ${fmtDate(r[F.date]).slice(0, 7)}｜${r[F.dist]}${r[F.addr]}｜${r[F.btype]}｜移轉坪 ${fmtNum(r[F.bld])}｜總價 ${fmtTotal(r[F.total])} 萬${isWhole(r) && r[F.unit] != null ? `（${fmtNum(r[F.unit])} 萬/坪）` : "（含車位未拆價或未公布單價）"}`; }).join("\n") || "   - （資料庫無可比成交）";
   const env = S.env.filter(e => e.checked).map(e => `   - [${CAT[e.cat]}] ${e.name}${e.dist ? "（" + e.dist + "）" : ""}：${e.impact}`).join("\n") || "   - （未勾選）";
   const area = C.basis === "land"
     ? `總面積 ${sqTxt(C.totalSqm)}；一般應稅土地 ${cp} 坪${C.exemptSqm ? `；減免面積 ${toPing(C.exemptSqm)} 坪（疑似道路／公設持分，不計價）` : ""}`
@@ -864,7 +893,7 @@ function lineReply() {
       const ex = C.parcels.filter(p => p.tax === 0).map(p => p.no.split("-")[0]), ok = C.parcels.filter(p => p.tax > 0).map(p => p.no.split("-")[0]);
       L.push(`${C.parcels.length ? `這 ${C.parcels.length} 筆地號` : "土地"}總面積 ${d2(C.totalSqm)} ㎡（約 ${toPing(C.totalSqm)} 坪），其中${ex.length ? " " + ex.join("、") + " " : ""}合計 ${d2(C.exemptSqm)} ㎡（約 ${toPing(C.exemptSqm)} 坪）稅額是 0 元，實務上多屬道路或公設用地；真正可計價的一般土地${ok.length ? "是 " + ok.join("、") + " " : ""}共 ${d2(C.totalSqm - C.exemptSqm)} ㎡（約 ${cp} 坪）。`);
     } else L.push(`土地總面積 ${d2(C.totalSqm)} ㎡（約 ${cp} 坪），全部以一般土地計價。`);
-  } else if (cp) L.push(`建坪約 ${cp} 坪${S.LAST?.q.areaGuess ? "（依同棟同格局推定，請以謄本為準）" : ""}。`);
+  } else if (cp) L.push(`建坪約 ${cp} 坪。`);
   else L.push("目前還缺面積資料，麻煩提供謄本或權狀坪數。");
   L.push("", "2️⃣ 附近實價與開價建議：", compsSummary());
   if (has("fairLo", "fairHi")) {
@@ -918,7 +947,7 @@ function drawReport(ctx, W, dry) {
     { t: `合理成交帶：${has("fairLo", "fairHi") ? tierTxt("fairLo", "fairHi") + `（${S.units.fairLo}～${S.units.fairHi} 萬/坪）` : "—"}`, color: "#0369a1", font: `bold 31px ${FONT}` },
     { t: `建議開價區間：${has("askLo", "askHi") ? tierTxt("askLo", "askHi") + `（${S.units.askLo}～${S.units.askHi} 萬/坪）` : "—"}`, color: "#b45309", font: `bold 31px ${FONT}` }
   ], { lh: 48 });
-  const picks = (S.LAST?.pick || []).slice(0, 5).map(x => { const r = x.r; return `• ${fmtDate(r[F.date]).slice(0, 7)}｜${r[F.addr]}｜建坪 ${r[F.bld]}｜${r[F.total].toLocaleString()} 萬${isWhole(r) ? `（${r[F.unit]} 萬/坪）` : "（含車位）"}`; });
+  const picks = (S.LAST?.pick || []).slice(0, 5).map(x => { const r = x.r; return `• ${fmtDate(r[F.date]).slice(0, 7)}｜${r[F.addr]}｜移轉坪 ${fmtNum(r[F.bld])}｜${fmtTotal(r[F.total])} 萬${isWhole(r) && r[F.unit] != null ? `（${fmtNum(r[F.unit])} 萬/坪）` : "（含車位或未公布單價）"}`; });
   section("二、實價登錄行情摘要", [compsSummary(), ...picks.map(t => ({ t, font: `23px ${FONT}`, color: "#475569" }))]);
   const env = S.env.filter(e => e.checked).slice(0, 8).map(e => ({ t: `${e.cat === "nimby" ? "[風險]" : e.cat === "policy" ? "[利多]" : "[機能]"} ${e.name}${e.impact ? "－" + e.impact : ""}`, color: e.cat === "nimby" ? "#be123c" : e.cat === "policy" ? "#0369a1" : "#047857" }));
   section("三、周邊環境雷達（機能 × 嫌惡 × 利多）", env.length ? env : ["未勾選環境項目"], { font: `23px ${FONT}` });
@@ -955,12 +984,40 @@ function exportPNG() {
 }
 
 // ---------- 主流程 ----------
-function analyze() {
+let analyzeSeq = 0;
+async function analyze() {
+  const seq = ++analyzeSeq;
   S.C = collectCase();
   if (!S.C.text && !S.C.parcels.length) { toast("請先輸入門牌、地號或貼上文字"); return; }
-  S.LAST = DATA && S.C.text ? run(S.C.text) : null;
-  if (!DATA) $("out").innerHTML = `<div class="card"><p class="warn">實價資料尚未載入完成，請稍候再按一次「查行情」。</p></div>`;
-  else if (!S.C.text) $("out").innerHTML = "";
+  const out = $("out");
+  if (!indexPromise) loadData();
+  try { await indexPromise; }
+  catch { /* loadData 已寫入失敗說明 */ }
+  if (seq !== analyzeSeq) return;
+  const text = S.C.text || "";
+  const dist = text ? districtIn(text, DISTS) : "";
+  const looksLikeAddress = /[路街號]/.test(normText(text)) || !!extractRoad(text);
+  if (!DATA) {
+    out.innerHTML = `<div class="card"><p class="warn">實價索引尚未載入完成，請稍候再按一次「查行情」。</p></div>`;
+    S.LAST = null;
+  } else if (text && !dist && looksLikeAddress) {
+    out.innerHTML = `<div class="card"><h2>請補行政區</h2><p>成交已改為分區載入，不會一次下載全市。請寫上行政區，例如「永康區東橋七路189號」。</p></div>`;
+    S.LAST = null;
+  } else if (!text) {
+    out.innerHTML = "";
+    S.LAST = null;
+  } else {
+    try {
+      if (dist) await ensureDistrict(dist);
+      if (seq !== analyzeSeq) return;
+      S.LAST = run(text);
+    } catch (err) {
+      if (seq !== analyzeSeq) return;
+      out.innerHTML = `<div class="card"><p class="warn">這個行政區的成交讀取失敗（${esc(err.message)}）。</p></div>`;
+      S.LAST = null;
+    }
+  }
+  if (seq !== analyzeSeq) return;
   if (S.C.basis === "bld") S.C.areaPing = S.LAST?.q.area || (S.C.totalSqm ? toPing(S.C.totalSqm) : null);
   if (!S.unitsManual) autoUnits();
   S.sim = null;
