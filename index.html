@@ -2,6 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- HG_MEMBER_GATE 2026-12-16：ERP 成員才能使用（/mainmanagement/member-gate.js）。請保留在 head 最前面。 -->
+<script>document.documentElement.classList.add('hg-locked')</script>
+<style>html.hg-locked body,html.hg-gate-error body{visibility:hidden!important}html.hg-gate-error::after{content:"無法載入 ERP 成員驗證，請重新整理，或回 ERP 重新開啟本頁。";position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#0f2942;color:#fff;font:16px/1.7 "Microsoft JhengHei","PingFang TC",sans-serif;text-align:center}</style>
+<script src="/mainmanagement/member-gate.js" onerror="document.documentElement.classList.add('hg-gate-error')"></script>
+<!-- /HG_MEMBER_GATE -->
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>問行情｜宏國地政</title>
